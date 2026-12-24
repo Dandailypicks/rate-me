@@ -17,18 +17,48 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 .character{display:flex;align-items:center;gap:14px}.character-panel{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}.profile .pill{display:none}.feedback-actions{margin-top:24px}.feedback-actions .actions{max-width:620px;margin:0 auto}.feedback-actions .fineprint{text-align:center}.character .num{font-size:2rem;font-weight:850;color:var(--gold)}.character p{margin:0;color:var(--muted);font-size:.84rem}.activity{display:grid;gap:10px}.event{padding:12px 14px;border-radius:12px;background:var(--panel2);display:flex;justify-content:space-between;gap:12px;font-size:.88rem}.event small{color:var(--muted)}footer{border-top:1px solid var(--line);padding:20px 0 32px;color:var(--muted);font-size:.78rem}
 .notice{margin-top:18px;border:1px solid #65512d;background:#292317;color:#f2dfb4;border-radius:14px;padding:13px 15px;font-size:.82rem}
 @media(max-width:680px){.hero{grid-template-columns:1fr}.profile{padding:18px}.traits{grid-template-columns:1fr 1fr}.score{font-size:3.2rem}.top small{display:none}}
+
+.trophy-preview{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:18px 0;padding:13px 15px;border:1px solid #b9a4e8;border-radius:16px;background:linear-gradient(115deg,#25213b,#273b3b 32%,#51402f 58%,#2b2546);box-shadow:inset 0 0 18px #fff2,0 0 18px #a98aff22}
+.trophy-preview:after{content:"";position:absolute;inset:-60%;background:linear-gradient(110deg,transparent 38%,#fff5 48%,transparent 56%);transform:translateX(-35%);animation:shine 5s linear infinite;pointer-events:none}
+@keyframes shine{to{transform:translateX(35%)}}
+.trophy-art{font-size:1.65rem;filter:drop-shadow(0 0 7px #fff9);white-space:nowrap}.trophy-word{font-weight:900;letter-spacing:.08em;font-size:.85rem;background:linear-gradient(90deg,#fff,#b9f4e7,#f8d6ff,#fff0b4);background-clip:text;color:transparent;text-shadow:0 0 12px #fff5}.trophy-caption{font-size:.68rem;color:#e5dff4;margin-left:auto}
+.trophy-form{display:grid;gap:8px}.trophy-form label{font-size:.83rem;font-weight:700;color:#dfe8e1;margin-top:6px}.trophy-form input:not([type=file]){width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0e1310;color:var(--text);font:inherit}.trophy-form input[type=file]{font:inherit;font-size:.8rem;color:var(--muted)}.price-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);margin-top:8px}.price-row b{font-size:1.25rem;color:#f2d48c}.trophy-button{background:linear-gradient(110deg,#c9b5ff,#a8eee0,#ffe0a8);color:#17151d;border:0}
+.profile-badge{display:none;margin:10px auto 0;width:max-content;max-width:100%;padding:6px 11px;border-radius:99px;border:1px solid #cbb6f5;background:linear-gradient(110deg,#37304f,#245147,#5b4530);color:#fff2d5;font-size:.72rem;font-weight:850;letter-spacing:.05em;box-shadow:0 0 14px #b9a4e855}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand"><img src="icon.svg?v=2" alt=""><span>RATE ME</span></div><small>Reputation • Accountability • Respect</small></header>
 <main>
 <div class="eyebrow">Your reputation snapshot</div>
 <div class="hero section">
-<div><section class="card profile"><div class="eyebrow">Community profile</div><div class="avatar" aria-label="Profile placeholder">MR</div><h1>Manny Rivera</h1><div class="handle">@manny.rivera · Sample profile</div></section><section class="plain character-panel"><h2>Your Character Meter</h2><div class="character"><div class="num" id="character">90</div><div><b>/ 100</b><p>Tracks how you participate and treat others. Demo value only.</p></div></div><div class="meter"><div class="fill" id="characterFill" style="width:90%;background:linear-gradient(90deg,#d9ad55,#f1d48d)"></div></div></section></div>
+<div><section class="card profile"><div class="eyebrow">Community profile</div><div class="avatar" aria-label="Profile placeholder">MR</div><h1>Manny Rivera</h1><div class="handle">@manny.rivera · Sample profile</div><div class="profile-badge" id="acceptedBadge">🍸😉👉✨ &nbsp; CHARISMATIC</div></section><section class="plain character-panel"><h2>Your Character Meter</h2><div class="character"><div class="num" id="character">90</div><div><b>/ 100</b><p>Tracks how you participate and treat others. Demo value only.</p></div></div><div class="meter"><div class="fill" id="characterFill" style="width:90%;background:linear-gradient(90deg,#d9ad55,#f1d48d)"></div></div></section></div>
 <section class="plain"><div class="meter-head"><div><div class="eyebrow">Reputation meter</div><div class="score" id="score">7.8<span> / 10</span></div></div><div style="text-align:right;color:#9de8b5;font-weight:750">GOOD<br><small style="color:var(--muted);font-weight:400">Sample score</small></div></div><div class="rep-layout"><div class="vertical-scale"><span>10 · Strong</span><span>5 · Mixed</span><span>1 · Poor</span></div><div class="vertical-meter"><div class="fill" id="reputationFill"></div></div><div class="rep-copy"><p class="meter-note">A snapshot of how people report their interactions. It is feedback, not a verdict on a person's worth.</p></div></div></section>
 </div>
 <section class="plain section"><h2>Interaction dimensions</h2><div class="traits"><div class="trait"><div class="trait-top"><span>Reliability</span><span>8.2</span></div><small>Follows through and keeps commitments</small><div class="mini"><i style="width:82%"></i></div></div><div class="trait"><div class="trait-top"><span>Respectfulness</span><span>7.4</span></div><small>Treats others with consideration</small><div class="mini"><i style="width:74%"></i></div></div></div></section>
 <section class="plain section"><h2>Reputation tags</h2><div class="tags"><span class="tag">Trustworthy</span><span class="tag">Generous</span><span class="tag">Charismatic</span><span class="tag neutral">Good listener</span></div><p class="fineprint">Tags represent individual opinions and are not verified facts.</p></section>
-<section class="plain feedback-actions"><div class="actions"><button class="action compliment" id="compliment">＋ Compliment</button><button class="action insult" id="insult">− Insult</button></div><p class="fineprint">Demo only. No money is collected and no public score is changed.</p><div id="feedback" role="status" aria-live="polite" class="fineprint"></div></section>
+
+<section class="card section" id="trophySection">
+  <div class="eyebrow">Public recognition</div>
+  <h2 style="margin:5px 0 8px">Give Manny a trophy</h2>
+  <p class="meter-note" style="margin-top:0">A public badge is different from a private compliment. You can nominate someone for a quality you appreciate; they decide whether it appears on their profile.</p>
+  <div class="trophy-preview" id="trophyPreview" aria-label="Example holographic Charismatic trophy">
+    <span class="trophy-art" aria-hidden="true">🍸😉👉✨</span>
+    <span class="trophy-word">CHARISMATIC</span>
+    <span class="trophy-caption">A Rate Me recognition</span>
+  </div>
+  <div class="trophy-form">
+    <label for="trophyName">Person's name</label>
+    <input id="trophyName" value="Manny Rivera" autocomplete="name">
+    <label for="trophyQuality">What are you recognizing?</label>
+    <input id="trophyQuality" value="Charismatic" maxlength="28">
+    <label class="photo-label" for="trophyPhoto">Optional photo (only with their permission)</label>
+    <input id="trophyPhoto" type="file" accept="image/*" capture="user">
+    <p class="fineprint">A photo is not used to identify or search for a face. In this demo it stays on this device and is not uploaded.</p>
+    <div class="price-row"><span>Public trophy · total demo price</span><b>$5.00</b></div>
+    <button class="action trophy-button" id="sendTrophy">＋ Nominate for a $5 trophy</button>
+    <p class="fineprint" id="trophyStatus" role="status" aria-live="polite">Demo only — no payment is collected. The badge stays private until the recipient accepts.</p>
+  </div>
+</section>
+\n<section class="plain feedback-actions"><div class="actions"><button class="action compliment" id="compliment">＋ Compliment</button><button class="action insult" id="insult">− Insult</button></div><p class="fineprint">Demo only. No money is collected and no public score is changed.</p><div id="feedback" role="status" aria-live="polite" class="fineprint"></div></section>
 <section class="card section"><h2>Recent activity · Sample</h2><div class="activity"><div class="event"><span>Positive feedback received</span><small>Example</small></div><div class="event"><span>Reliability tag added</span><small>Example</small></div><div class="event"><span>Profile created</span><small>Example</small></div></div></section>
 <div class="notice"><b>Prototype notice:</b> This is a visual demo using sample data stored only in this page. It has no accounts, backend, identity verification, real moderation, payments, or live user ratings. Serious safety reports must remain separate from insults and must never require payment.</div>
 </main><footer>Rate Me · Built around real interactions, accountability, respect, and community feedback.</footer>
@@ -37,6 +67,7 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 let character=90;
 const feedback=document.getElementById('feedback');
 document.getElementById('compliment').addEventListener('click',()=>feedback.textContent='Demo: compliment selected. No payment or score change occurred.');
+document.getElementById('sendTrophy').addEventListener('click',()=>{const who=document.getElementById('trophyName').value.trim()||'This person';const quality=(document.getElementById('trophyQuality').value.trim()||'Appreciated').toUpperCase();document.getElementById('trophyStatus').textContent='Demo invitation created for '+who+': “'+quality+'”. It is pending their approval and is not public yet. No payment was collected.';document.getElementById('sendTrophy').textContent='✓ Demo invitation created';});
 document.getElementById('insult').addEventListener('click',()=>{character=Math.max(0,character-2);document.getElementById('character').textContent=character;document.getElementById('characterFill').style.width=character+'%';feedback.textContent='Demo: insult selected. Character Meter decreased by 2 as a temporary prototype example.';});
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
