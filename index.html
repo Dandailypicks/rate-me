@@ -216,7 +216,7 @@ document.getElementById('compliment').addEventListener('click',()=>feedback.text
 
 // Venmo profile-link demo. No credentials or payment details are collected.
 function cleanVenmoUsername(value){
- return (value||'').trim().replace(/^@/,'').replace(/^https?:\\/\\/(www\\.)?venmo\\.com\\/u\\//i,'').replace(/\\/$/,'');
+ return (value||'').trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?venmo\.com\/u\//i,'').replace(/\/$/,'');
 }
 function showVenmoProfile(username){
  const profileUrl='https://venmo.com/u/'+encodeURIComponent(username);
