@@ -43,6 +43,26 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 .invite-card button{width:100%;margin-top:10px}
 .invite-state{font-size:.78rem;color:#a8efbd;min-height:2.4em;margin-top:8px}
 @media(max-width:520px){.invite-grid{grid-template-columns:1fr}}
+
+.profile-gallery{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.member-card{position:relative;overflow:hidden;border-radius:20px;padding:18px;border:1px solid #53645a;background:#171d19;min-height:230px}
+.member-card.manny{background:radial-gradient(ellipse at 50% 0%,#66513d 0,transparent 54%),linear-gradient(145deg,#171817,#29231f 55%,#111714);border-color:#9a7951}
+.member-card.isai{background:radial-gradient(ellipse at 50% 0%,#b28a32 0,transparent 48%),linear-gradient(145deg,#171817,#332b18 58%,#111714);border-color:#c6a44c}
+.member-avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:6px 0 10px;background:linear-gradient(145deg,#77634a,#25211c);border:2px solid #e4c58c;font-size:1.8rem;font-weight:900}
+.isai .member-avatar{background:linear-gradient(145deg,#d9bd78,#62502a);border-color:#f5dfa4;color:#201a0d;box-shadow:0 0 22px #d6aa4c66}
+.member-card h3{font-size:1.4rem;margin:0}
+.member-sub{color:#c7c4b9;font-size:.78rem}
+.emblems{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.emblem{border:1px solid #8e7752;background:#332a20;color:#ffe5b4;border-radius:99px;padding:6px 9px;font-size:.72rem;font-weight:800}
+.isai .emblem{border-color:#d8b95e;background:linear-gradient(120deg,#5b471c,#30270f);color:#ffedb6;box-shadow:0 0 10px #d5aa4540}
+.profile-editor{display:grid;gap:10px}
+.profile-editor label{font-size:.82rem;color:#dfe8e1;font-weight:750}
+.profile-editor input,.profile-editor select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0e1310;color:var(--text);font:inherit}
+.profile-note{color:var(--muted);font-size:.76rem}
+.kudos-box{border:1px solid #5c694e;background:linear-gradient(145deg,#20291f,#171d19);border-radius:16px;padding:16px;margin-top:14px}
+.kudos-box .price-row{border-top:0}
+.kudos-confirm{width:100%;background:linear-gradient(110deg,#c8e7bd,#f3d58c);color:#171a15;border:0}
+@media(max-width:600px){.profile-gallery{grid-template-columns:1fr}}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand"><img src="icon.svg?v=2" alt=""><span>RATE ME</span></div><small>Reputation • Accountability • Respect</small></header>
@@ -56,6 +76,61 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 <section class="plain section"><h2>Reputation tags</h2><div class="tags"><span class="tag">Trustworthy</span><span class="tag">Generous</span><span class="tag">Charismatic</span><span class="tag neutral">Good listener</span></div><p class="fineprint">Tags represent individual opinions and are not verified facts.</p></section>
 
 
+
+<section class="card section" id="featuredProfiles">
+ <div class="eyebrow">First community profiles</div>
+ <h2 style="margin:5px 0 8px">Manny & Isai</h2>
+ <p class="meter-note" style="margin-top:0">These are styled profile concepts. Their owners should claim and approve their own profiles and photos before they become public.</p>
+ <div class="profile-gallery">
+  <article class="member-card manny">
+   <div class="member-avatar" id="mannyAvatar">M</div>
+   <h3>Manny</h3><div class="member-sub">Jazz lounge · Warm, witty, magnetic</div>
+   <div class="emblems"><span class="emblem">🍸 Charismatic</span><span class="emblem">🧠〰️ Witty</span></div>
+  </article>
+  <article class="member-card isai">
+   <div class="member-avatar" id="isaiAvatar">I</div>
+   <h3>Isai</h3><div class="member-sub">Regal gold · Steadfast and caring</div>
+   <div class="emblems"><span class="emblem">🛡️ Loyal</span><span class="emblem">❤️‍🩹 Selfless</span></div>
+  </article>
+ </div>
+ <p class="fineprint">The sacrifice emblem uses a symbolic heart and healing mark—not graphic injury imagery. These qualities are personal kudos from you, not verified claims.</p>
+</section>
+<section class="card section" id="sendKudosSection">
+ <div class="eyebrow">Send a little recognition</div>
+ <h2 style="margin:5px 0 8px">Send Kudos</h2>
+ <p class="meter-note" style="margin-top:0">Choose a recipient, review the recognition, and confirm before anything is sent. Proposed demo price: $5 per recipient, with the full $5 intended for the recipient.</p>
+ <div class="profile-editor">
+  <label for="kudosRecipient">Who are your Kudos for?</label>
+  <select id="kudosRecipient"><option value="manny">Manny · Charismatic + Witty</option><option value="isai">Isai · Loyal + Selfless</option></select>
+  <div class="kudos-box">
+   <b id="kudosHeading">Manny's Kudos</b>
+   <p id="kudosDescription" class="profile-note">Charismatic 🍸 · Witty 🧠</p>
+   <div class="price-row"><span>Recipient receives (proposed)</span><b>$5.00</b></div>
+   <p class="profile-note">Your confirmation is required. No payment is taken in this prototype.</p>
+   <button class="action kudos-confirm" id="reviewKudos" type="button">Review $5 Kudos</button>
+   <div id="kudosReview" hidden style="margin-top:12px;padding:13px;border:1px solid #68785f;border-radius:12px">
+    <b>Confirm your Kudos</b>
+    <p id="kudosConfirmText" class="profile-note">You are sending $5 to Manny.</p>
+    <div class="actions"><button class="action compliment" id="confirmKudos" type="button">Confirm demo</button><button class="action insult" id="cancelKudos" type="button">Cancel</button></div>
+   </div>
+   <p id="kudosStatus" class="profile-note" role="status" aria-live="polite">Not sent. This is a test flow only.</p>
+  </div>
+ </div>
+</section>
+<section class="card section" id="createProfile">
+ <div class="eyebrow">Make your own profile</div>
+ <h2 style="margin:5px 0 8px">Create Kenny's profile</h2>
+ <p class="meter-note" style="margin-top:0">Use the name you want people to know you by. It does not need to be unique. Pronouns are optional.</p>
+ <div class="profile-editor">
+  <label for="displayName">Your name</label><input id="displayName" value="Kenny Cano" autocomplete="name">
+  <label for="pronouns">Pronouns · optional</label>
+  <select id="pronouns"><option value="">I'd rather not say</option><option>he/him</option><option>she/her</option><option>they/them</option><option>he/they</option><option>she/they</option><option>use my name</option></select>
+  <label for="myPhoto">Profile photo · optional</label><input id="myPhoto" type="file" accept="image/*" capture="user">
+  <div class="profile-note">You can take or choose a photo for your profile. This preview stays on this device. Rate Me will not scan your face or compare it against other people's photos.</div>
+  <button class="action compliment" id="previewProfile" type="button">Preview my profile</button>
+  <div id="myProfilePreview" hidden class="kudos-box"><b id="myProfileName">Kenny Cano</b><p id="myProfilePronouns" class="profile-note"></p><p class="profile-note">Your profile preview · not published</p></div>
+ </div>
+</section>
 <section class="card section" id="walletSection">
   <div class="eyebrow">Secure payments · setup preview</div>
   <h2 style="margin:5px 0 8px">Bank connections & payouts</h2>
@@ -70,7 +145,8 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
   <div class="event" style="margin-top:12px"><span>Public trophy for Manny</span><b>$5.00 · demo only</b></div>
   <p class="fineprint">No charges, transfers, payouts, or bank connections are active. Payment-provider onboarding, identity checks, refunds, disputes, and legal review must be completed before launch.</p>
 </section>
-\n
+
+
 <section class="card section" id="firstInvites">
   <div class="eyebrow">Your first two invitations</div>
   <h2 style="margin:5px 0 8px">Compliments waiting for Manny & Esaid</h2>
@@ -115,7 +191,8 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
     <p class="fineprint" id="trophyStatus" role="status" aria-live="polite">Demo only — no payment is collected. The badge stays private until the recipient accepts.</p><div id="recipientDecision" hidden style="margin-top:10px;padding:14px;border:1px solid #586b60;border-radius:12px;background:#17221b"><b>Recipient invitation preview</b><p class="fineprint">Manny can choose whether to display this recognition.</p><div class="actions"><button class="action compliment" id="acceptTrophy" type="button">Accept & display</button><button class="action insult" id="declineTrophy" type="button">Decline</button></div></div>
   </div>
 </section>
-\n<section class="plain feedback-actions"><div class="actions"><button class="action compliment" id="compliment">＋ Compliment</button><button class="action insult" id="insult">− Insult</button></div><p class="fineprint">Demo only. No money is collected and no public score is changed.</p><div id="feedback" role="status" aria-live="polite" class="fineprint"></div></section>
+
+<section class="plain feedback-actions"><div class="actions"><button class="action compliment" id="compliment">＋ Compliment</button><button class="action insult" id="insult">− Insult</button></div><p class="fineprint">Demo only. No money is collected and no public score is changed.</p><div id="feedback" role="status" aria-live="polite" class="fineprint"></div></section>
 <section class="card section"><h2>Recent activity · Sample</h2><div class="activity"><div class="event"><span>Positive feedback received</span><small>Example</small></div><div class="event"><span>Reliability tag added</span><small>Example</small></div><div class="event"><span>Profile created</span><small>Example</small></div></div></section>
 <div class="notice"><b>Prototype notice:</b> This is a visual demo using sample data stored only in this page. It has no accounts, backend, identity verification, real moderation, payments, or live user ratings. Serious safety reports must remain separate from insults and must never require payment.</div>
 </main><footer>Rate Me · Built around real interactions, accountability, respect, and community feedback.</footer>
@@ -124,7 +201,10 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 let character=90;
 const feedback=document.getElementById('feedback');
 document.getElementById('compliment').addEventListener('click',()=>feedback.textContent='Demo: compliment selected. No payment or score change occurred.');
-document.getElementById('connectBankPreview').addEventListener('click',()=>{document.getElementById('bankStatus').textContent='Not connected: Rate Me is still in prototype mode. We will only enable a provider-hosted bank connection after business verification, compliance review, and secure backend setup.';});\ndocument.getElementById('sendTrophy').addEventListener('click',()=>{const who=document.getElementById('trophyName').value.trim()||'This person';const quality=(document.getElementById('trophyQuality').value.trim()||'Appreciated').toUpperCase();document.getElementById('trophyStatus').textContent='Demo invitation created for '+who+': “'+quality+'”. It is pending their approval and is not public yet. No payment was collected.';document.getElementById('sendTrophy').textContent='✓ Demo invitation created';document.getElementById('recipientDecision').hidden=false;});\ndocument.getElementById('acceptTrophy').addEventListener('click',()=>{const quality=(document.getElementById('trophyQuality').value.trim()||'Appreciated').toUpperCase();document.getElementById('acceptedBadge').textContent='🍸😉👉✨  '+quality;document.getElementById('acceptedBadge').style.display='block';document.getElementById('trophyStatus').textContent='Demo: recipient accepted. The trophy is now shown on the sample profile.';document.getElementById('recipientDecision').hidden=true;});\ndocument.getElementById('declineTrophy').addEventListener('click',()=>{document.getElementById('trophyStatus').textContent='Demo: recipient declined. Nothing was added to the public profile.';document.getElementById('recipientDecision').hidden=true;});
+document.getElementById('connectBankPreview').addEventListener('click',()=>{document.getElementById('bankStatus').textContent='Not connected: Rate Me is still in prototype mode. We will only enable a provider-hosted bank connection after business verification, compliance review, and secure backend setup.';});
+document.getElementById('sendTrophy').addEventListener('click',()=>{const who=document.getElementById('trophyName').value.trim()||'This person';const quality=(document.getElementById('trophyQuality').value.trim()||'Appreciated').toUpperCase();document.getElementById('trophyStatus').textContent='Demo invitation created for '+who+': “'+quality+'”. It is pending their approval and is not public yet. No payment was collected.';document.getElementById('sendTrophy').textContent='✓ Demo invitation created';document.getElementById('recipientDecision').hidden=false;});
+document.getElementById('acceptTrophy').addEventListener('click',()=>{const quality=(document.getElementById('trophyQuality').value.trim()||'Appreciated').toUpperCase();document.getElementById('acceptedBadge').textContent='🍸😉👉✨  '+quality;document.getElementById('acceptedBadge').style.display='block';document.getElementById('trophyStatus').textContent='Demo: recipient accepted. The trophy is now shown on the sample profile.';document.getElementById('recipientDecision').hidden=true;});
+document.getElementById('declineTrophy').addEventListener('click',()=>{document.getElementById('trophyStatus').textContent='Demo: recipient declined. Nothing was added to the public profile.';document.getElementById('recipientDecision').hidden=true;});
 document.getElementById('insult').addEventListener('click',()=>{character=Math.max(0,character-2);document.getElementById('character').textContent=character;document.getElementById('characterFill').style.width=character+'%';feedback.textContent='Demo: insult selected. Character Meter decreased by 2 as a temporary prototype example.';});
 
 document.querySelectorAll('[data-claim]').forEach(button=>button.addEventListener('click',()=>{
@@ -135,5 +215,39 @@ document.querySelectorAll('[data-claim]').forEach(button=>button.addEventListene
   button.textContent='✓ Demo invitation claimed';
   button.disabled=true;
 }));
+
+const kudosRecipient=document.getElementById('kudosRecipient');
+function updateKudosReview(){
+ const isManny=kudosRecipient.value==='manny';
+ const name=isManny?'Manny':'Isai';
+ document.getElementById('kudosHeading').textContent=name+"'s Kudos";
+ document.getElementById('kudosDescription').textContent=isManny?'Charismatic 🍸 · Witty 🧠':'Loyal 🛡️ · Selfless ❤️‍🩹';
+ document.getElementById('kudosConfirmText').textContent='You are confirming a $5 Kudos gift intended for '+name+'. The recipient is intended to receive the full $5.';
+ document.getElementById('kudosReview').hidden=true;
+ document.getElementById('kudosStatus').textContent='Not sent. Review the details before confirming.';
+}
+kudosRecipient.addEventListener('change',updateKudosReview);
+document.getElementById('reviewKudos').addEventListener('click',()=>{updateKudosReview();document.getElementById('kudosReview').hidden=false;});
+document.getElementById('cancelKudos').addEventListener('click',()=>{document.getElementById('kudosReview').hidden=true;document.getElementById('kudosStatus').textContent='Cancelled. Nothing was sent.';});
+document.getElementById('confirmKudos').addEventListener('click',()=>{
+ const name=kudosRecipient.value==='manny'?'Manny':'Isai';
+ document.getElementById('kudosReview').hidden=true;
+ document.getElementById('kudosStatus').textContent='Demo confirmed: $5 Kudos marked as pending for '+name+'. No payment was collected and no money was transferred.';
+});
+document.getElementById('previewProfile').addEventListener('click',()=>{
+ const name=document.getElementById('displayName').value.trim()||'Your name';
+ const pronouns=document.getElementById('pronouns').value;
+ document.getElementById('myProfileName').textContent=name;
+ document.getElementById('myProfilePronouns').textContent=pronouns?'Pronouns: '+pronouns:'Pronouns not displayed';
+ document.getElementById('myProfilePreview').hidden=false;
+});
+document.getElementById('myPhoto').addEventListener('change',event=>{
+ const file=event.target.files&&event.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith('image/'))return;
+ const reader=new FileReader();
+ reader.onload=()=>{document.getElementById('myProfilePreview').hidden=false;document.getElementById('myProfilePreview').style.backgroundImage='linear-gradient(#101713bb,#101713bb),url('+reader.result+')';document.getElementById('myProfilePreview').style.backgroundSize='cover';};
+ reader.readAsDataURL(file);
+});
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
