@@ -24,6 +24,15 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 .trophy-art{font-size:1.65rem;filter:drop-shadow(0 0 7px #fff9);white-space:nowrap}.trophy-word{font-weight:900;letter-spacing:.08em;font-size:.85rem;background:linear-gradient(90deg,#fff,#b9f4e7,#f8d6ff,#fff0b4);background-clip:text;color:transparent;text-shadow:0 0 12px #fff5}.trophy-caption{font-size:.68rem;color:#e5dff4;margin-left:auto}
 .trophy-form{display:grid;gap:8px}.trophy-form label{font-size:.83rem;font-weight:700;color:#dfe8e1;margin-top:6px}.trophy-form input:not([type=file]){width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0e1310;color:var(--text);font:inherit}.trophy-form input[type=file]{font:inherit;font-size:.8rem;color:var(--muted)}.price-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);margin-top:8px}.price-row b{font-size:1.25rem;color:#f2d48c}.trophy-button{background:linear-gradient(110deg,#c9b5ff,#a8eee0,#ffe0a8);color:#17151d;border:0}
 .profile-badge{display:none;margin:10px auto 0;width:max-content;max-width:100%;padding:6px 11px;border-radius:99px;border:1px solid #cbb6f5;background:linear-gradient(110deg,#37304f,#245147,#5b4530);color:#fff2d5;font-size:.72rem;font-weight:850;letter-spacing:.05em;box-shadow:0 0 14px #b9a4e855}
+
+.wallet-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.wallet-tile{background:#202722;border:1px solid #39443c;border-radius:14px;padding:14px}
+.wallet-tile small{display:block;color:var(--muted);font-size:.75rem}
+.wallet-tile b{display:block;margin:5px 0;font-size:1rem}
+.wallet-status{display:inline-block;border:1px solid #756039;color:#f2d48c;background:#302817;padding:4px 8px;border-radius:99px;font-size:.72rem;font-weight:800}
+.wallet-action{width:100%;background:#fff;color:#1a7140;border-color:#20c76a}
+.wallet-warning{font-size:.8rem;color:#d5ddd6;background:#111713;border-left:3px solid #e7c77b;padding:11px 13px;border-radius:8px}
+@media(max-width:520px){.wallet-grid{grid-template-columns:1fr}}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand"><img src="icon.svg?v=2" alt=""><span>RATE ME</span></div><small>Reputation • Accountability • Respect</small></header>
@@ -36,7 +45,22 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 <section class="plain section"><h2>Interaction dimensions</h2><div class="traits"><div class="trait"><div class="trait-top"><span>Reliability</span><span>8.2</span></div><small>Follows through and keeps commitments</small><div class="mini"><i style="width:82%"></i></div></div><div class="trait"><div class="trait-top"><span>Respectfulness</span><span>7.4</span></div><small>Treats others with consideration</small><div class="mini"><i style="width:74%"></i></div></div></div></section>
 <section class="plain section"><h2>Reputation tags</h2><div class="tags"><span class="tag">Trustworthy</span><span class="tag">Generous</span><span class="tag">Charismatic</span><span class="tag neutral">Good listener</span></div><p class="fineprint">Tags represent individual opinions and are not verified facts.</p></section>
 
-<section class="card section" id="trophySection">
+
+<section class="card section" id="walletSection">
+  <div class="eyebrow">Secure payments · setup preview</div>
+  <h2 style="margin:5px 0 8px">Bank connections & payouts</h2>
+  <p class="meter-note" style="margin-top:0">Your bank connection should happen through a regulated payment provider's secure, hosted flow—not through a Rate Me form.</p>
+  <div class="wallet-grid">
+    <div class="wallet-tile"><small>Your account</small><b>Bank connection</b><span class="wallet-status">Not connected</span><p class="fineprint">No bank details are stored in this prototype.</p></div>
+    <div class="wallet-tile"><small>Manny's account</small><b>Recipient payout setup</b><span class="wallet-status">Waiting for Manny</span><p class="fineprint">Manny must sign up and complete his own secure onboarding.</p></div>
+  </div>
+  <button class="action wallet-action" id="connectBankPreview" type="button">Connect my bank securely · coming soon</button>
+  <p class="fineprint" id="bankStatus" role="status" aria-live="polite">Provider integration is not configured. This button will not open a bank login or move money.</p>
+  <div class="wallet-warning"><b>Security rule:</b> Never type or send your bank username, password, full account number, routing number, or one-time security code in Rate Me messages or forms. We will not ask you to share those details with Kenny or Manny.</div>
+  <div class="event" style="margin-top:12px"><span>Public trophy for Manny</span><b>$5.00 · demo only</b></div>
+  <p class="fineprint">No charges, transfers, payouts, or bank connections are active. Payment-provider onboarding, identity checks, refunds, disputes, and legal review must be completed before launch.</p>
+</section>
+\n<section class="card section" id="trophySection">
   <div class="eyebrow">Public recognition</div>
   <h2 style="margin:5px 0 8px">Give Manny a trophy</h2>
   <p class="meter-note" style="margin-top:0">A public badge is different from a private compliment. You can nominate someone for a quality you appreciate; they decide whether it appears on their profile.</p>
@@ -67,7 +91,7 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 let character=90;
 const feedback=document.getElementById('feedback');
 document.getElementById('compliment').addEventListener('click',()=>feedback.textContent='Demo: compliment selected. No payment or score change occurred.');
-document.getElementById('sendTrophy').addEventListener('click',()=>{const who=document.getElementById('trophyName').value.trim()||'This person';const quality=(document.getElementById('trophyQuality').value.trim()||'Appreciated').toUpperCase();document.getElementById('trophyStatus').textContent='Demo invitation created for '+who+': “'+quality+'”. It is pending their approval and is not public yet. No payment was collected.';document.getElementById('sendTrophy').textContent='✓ Demo invitation created';document.getElementById('recipientDecision').hidden=false;});\ndocument.getElementById('acceptTrophy').addEventListener('click',()=>{const quality=(document.getElementById('trophyQuality').value.trim()||'Appreciated').toUpperCase();document.getElementById('acceptedBadge').textContent='🍸😉👉✨  '+quality;document.getElementById('acceptedBadge').style.display='block';document.getElementById('trophyStatus').textContent='Demo: recipient accepted. The trophy is now shown on the sample profile.';document.getElementById('recipientDecision').hidden=true;});\ndocument.getElementById('declineTrophy').addEventListener('click',()=>{document.getElementById('trophyStatus').textContent='Demo: recipient declined. Nothing was added to the public profile.';document.getElementById('recipientDecision').hidden=true;});
+document.getElementById('connectBankPreview').addEventListener('click',()=>{document.getElementById('bankStatus').textContent='Not connected: Rate Me is still in prototype mode. We will only enable a provider-hosted bank connection after business verification, compliance review, and secure backend setup.';});\ndocument.getElementById('sendTrophy').addEventListener('click',()=>{const who=document.getElementById('trophyName').value.trim()||'This person';const quality=(document.getElementById('trophyQuality').value.trim()||'Appreciated').toUpperCase();document.getElementById('trophyStatus').textContent='Demo invitation created for '+who+': “'+quality+'”. It is pending their approval and is not public yet. No payment was collected.';document.getElementById('sendTrophy').textContent='✓ Demo invitation created';document.getElementById('recipientDecision').hidden=false;});\ndocument.getElementById('acceptTrophy').addEventListener('click',()=>{const quality=(document.getElementById('trophyQuality').value.trim()||'Appreciated').toUpperCase();document.getElementById('acceptedBadge').textContent='🍸😉👉✨  '+quality;document.getElementById('acceptedBadge').style.display='block';document.getElementById('trophyStatus').textContent='Demo: recipient accepted. The trophy is now shown on the sample profile.';document.getElementById('recipientDecision').hidden=true;});\ndocument.getElementById('declineTrophy').addEventListener('click',()=>{document.getElementById('trophyStatus').textContent='Demo: recipient declined. Nothing was added to the public profile.';document.getElementById('recipientDecision').hidden=true;});
 document.getElementById('insult').addEventListener('click',()=>{character=Math.max(0,character-2);document.getElementById('character').textContent=character;document.getElementById('characterFill').style.width=character+'%';feedback.textContent='Demo: insult selected. Character Meter decreased by 2 as a temporary prototype example.';});
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
