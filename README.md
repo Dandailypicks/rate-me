@@ -17,3 +17,5 @@ Before launch, the product needs privacy and safety design, verified identity an
 
 ## Run locally
 Open `index.html` in a browser or serve this folder with any static web server.
+
+Latest interface update: profile and character meter layout refinements.
