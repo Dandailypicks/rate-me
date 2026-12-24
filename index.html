@@ -53,7 +53,7 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 .member-card h3{font-size:1.4rem;margin:0}
 .member-sub{color:#c7c4b9;font-size:.78rem}
 .emblems{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
-.emblem{border:1px solid #8e7752;background:#332a20;color:#ffe5b4;border-radius:99px;padding:6px 9px;font-size:.72rem;font-weight:800}
+.emblem{display:inline-flex;align-items:center;gap:3px;border:1px solid #8e7752;background:#332a20;color:#ffe5b4;border-radius:12px;padding:4px 7px;font-size:.72rem;font-weight:800;box-shadow:0 0 10px #f2d48c35}
 .isai .emblem{border-color:#d8b95e;background:linear-gradient(120deg,#5b471c,#30270f);color:#ffedb6;box-shadow:0 0 10px #d5aa4540}
 .profile-editor{display:grid;gap:10px}
 .profile-editor label{font-size:.82rem;color:#dfe8e1;font-weight:750}
@@ -63,13 +63,13 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 .kudos-box .price-row{border-top:0}
 .kudos-confirm{width:100%;background:linear-gradient(110deg,#c8e7bd,#f3d58c);color:#171a15;border:0}
 @media(max-width:600px){.profile-gallery{grid-template-columns:1fr}}
-</style></head>
+.page-nav{display:flex;gap:8px;overflow-x:auto;padding:14px 0 16px;border-bottom:1px solid var(--line);scrollbar-width:thin}.page-tab{flex:0 0 auto;border:1px solid #455248;border-radius:999px;padding:10px 14px;background:#18201b;color:#dce8df;font:700 .82rem inherit;cursor:pointer}.page-tab[aria-current="page"]{background:linear-gradient(110deg,#d6f0dc,#e8d49c);color:#182018;border-color:#e8d49c}.app-page{padding-top:8px}.app-page[hidden]{display:none!important}.app-page>.section:first-child{margin-top:8px}.profile-editor input{min-width:0}.profile .profile-editor{max-width:300px;margin-left:auto!important;margin-right:auto!important}.page-tab:focus-visible{outline:3px solid var(--gold);outline-offset:3px}@media(max-width:600px){.page-nav{margin:0 -8px;padding-left:8px;padding-right:8px}.page-tab{padding:9px 12px;font-size:.78rem}}</style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand"><img src="icon.svg?v=2" alt=""><span>RATE ME</span></div><small>Reputation • Accountability • Respect</small></header>
 <main>
 <div class="eyebrow">Your reputation snapshot</div>
 <div class="hero section">
-<div><section class="card profile"><div class="eyebrow">Community profile</div><div class="avatar" aria-label="Profile placeholder">MR</div><h1>Manny Rivera</h1><div class="handle">@manny.rivera · Sample profile</div><div class="profile-badge" id="acceptedBadge">🍸😉👉✨ &nbsp; CHARISMATIC</div></section><section class="plain character-panel"><h2>Your Character Meter</h2><div class="character"><div class="num" id="character">90</div><div><b>/ 100</b><p>Tracks how you participate and treat others. Demo value only.</p></div></div><div class="meter"><div class="fill" id="characterFill" style="width:90%;background:linear-gradient(90deg,#d9ad55,#f1d48d)"></div></div></section></div>
+<div><section class="card profile"><div class="eyebrow">Community profile</div><div class="avatar" aria-label="Profile placeholder">MR</div><h1 id="mannyProfileName">Manny Rivera</h1><div class="handle" id="mannyHandle">@manny.rivera · Sample profile</div><div class="profile-editor" style="margin-top:14px;text-align:left"><label for="editMannyName">Edit profile name</label><input id="editMannyName" value="Manny Rivera"><button class="action compliment" id="saveMannyName" type="button">Save name</button><p class="profile-note" id="mannyNameStatus">Sample profile name can be edited.</p></div><div class="profile-badge" id="acceptedBadge">🍸😉👉✨ &nbsp; CLASSY</div></section><section class="plain character-panel"><h2>Your Character Meter</h2><div class="character"><div class="num" id="character">90</div><div><b>/ 100</b><p>Tracks how you participate and treat others. Demo value only.</p></div></div><div class="meter"><div class="fill" id="characterFill" style="width:90%;background:linear-gradient(90deg,#d9ad55,#f1d48d)"></div></div></section></div>
 <section class="plain"><div class="meter-head"><div><div class="eyebrow">Reputation meter</div><div class="score" id="score">7.8<span> / 10</span></div></div><div style="text-align:right;color:#9de8b5;font-weight:750">GOOD<br><small style="color:var(--muted);font-weight:400">Sample score</small></div></div><div class="rep-layout"><div class="vertical-scale"><span>10 · Strong</span><span>5 · Mixed</span><span>1 · Poor</span></div><div class="vertical-meter"><div class="fill" id="reputationFill"></div></div><div class="rep-copy"><p class="meter-note">A snapshot of how people report their interactions. It is feedback, not a verdict on a person's worth.</p></div></div></section>
 </div>
 <section class="plain section"><h2>Interaction dimensions</h2><div class="traits"><div class="trait"><div class="trait-top"><span>Reliability</span><span>8.2</span></div><small>Follows through and keeps commitments</small><div class="mini"><i style="width:82%"></i></div></div><div class="trait"><div class="trait-top"><span>Respectfulness</span><span>7.4</span></div><small>Treats others with consideration</small><div class="mini"><i style="width:74%"></i></div></div></div></section>
@@ -84,8 +84,8 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
  <div class="profile-gallery">
   <article class="member-card manny">
    <div class="member-avatar" id="mannyAvatar">M</div>
-   <h3>Manny</h3><div class="member-sub">Jazz lounge · Warm, witty, magnetic</div>
-   <div class="emblems"><span class="emblem">🍸 Charismatic</span><span class="emblem">🧠〰️ Witty</span></div>
+   <h3>Manny</h3><div class="member-sub">Jazz lounge · Refined, witty, warm</div>
+   <div class="emblems"><span class="emblem">🍸😉👉✨ Classy</span><span class="emblem">🧠〰️ Witty</span></div>
   </article>
   <article class="member-card isai">
    <div class="member-avatar" id="isaiAvatar">I</div>
@@ -101,10 +101,10 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
  <p class="meter-note" style="margin-top:0">Choose a recipient, review the recognition, and confirm before anything is sent. Proposed demo price: $5 per recipient, with the full $5 intended for the recipient.</p>
  <div class="profile-editor">
   <label for="kudosRecipient">Who are your Kudos for?</label>
-  <select id="kudosRecipient"><option value="manny">Manny · Charismatic + Witty</option><option value="isai">Isai · Loyal + Selfless</option></select>
+  <select id="kudosRecipient"><option value="manny">Manny · Classy + Witty</option><option value="isai">Isai · Loyal + Selfless</option></select>
   <div class="kudos-box">
    <b id="kudosHeading">Manny's Kudos</b>
-   <p id="kudosDescription" class="profile-note">Charismatic 🍸 · Witty 🧠</p>
+   <p id="kudosDescription" class="profile-note">Classy 🍸😉👉✨ · Witty 🧠</p>
    <div class="price-row"><span>Recipient receives (proposed)</span><b>$5.00</b></div>
    <p class="profile-note">Your confirmation is required. No payment is taken in this prototype.</p>
    <button class="action kudos-confirm" id="reviewKudos" type="button">Review $5 Kudos</button>
@@ -161,7 +161,7 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 
 <section class="card section" id="firstInvites">
   <div class="eyebrow">Your first two invitations</div>
-  <h2 style="margin:5px 0 8px">Compliments waiting for Manny & Esaid</h2>
+  <h2 style="margin:5px 0 8px">Invitations waiting for Manny & Isai</h2>
   <p class="meter-note" style="margin-top:0">Each person has two private compliments reserved in this demo. They remain private and are not shown on a public profile.</p>
   <div class="invite-grid">
     <article class="invite-card">
@@ -172,9 +172,9 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
       <div class="invite-state" id="mannyInviteState" role="status">Not claimed · demo only</div>
     </article>
     <article class="invite-card">
-      <h3>Esaid</h3><div class="invite-code">INVITATION · RM-ESAID-01</div>
+      <h3>Isai</h3><div class="invite-code">INVITATION · RM-ISAI-01</div>
       <div class="invite-count">2 <span style="font-size:.85rem;font-weight:600">private compliments</span></div>
-      <p>Waiting for Esaid to claim their invitation.</p>
+      <p>Waiting for Isai to claim their invitation.</p>
       <button class="action compliment" type="button" data-claim="esaid">Preview Esaid's claim</button>
       <div class="invite-state" id="esaidInviteState" role="status">Not claimed · demo only</div>
     </article>
@@ -187,14 +187,14 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
   <p class="meter-note" style="margin-top:0">A public badge is different from a private compliment. You can nominate someone for a quality you appreciate; they decide whether it appears on their profile.</p>
   <div class="trophy-preview" id="trophyPreview" aria-label="Example holographic Charismatic trophy">
     <span class="trophy-art" aria-hidden="true">🍸😉👉✨</span>
-    <span class="trophy-word">CHARISMATIC</span>
-    <span class="trophy-caption">A Rate Me recognition</span>
+    <span class="trophy-word">CLASSY</span>
+    
   </div>
   <div class="trophy-form">
     <label for="trophyName">Person's name</label>
     <input id="trophyName" value="Manny Rivera" autocomplete="name">
     <label for="trophyQuality">What are you recognizing?</label>
-    <input id="trophyQuality" value="Charismatic" maxlength="28">
+    <input id="trophyQuality" value="Classy" maxlength="28">
     <label class="photo-label" for="trophyPhoto">Optional photo (only with their permission)</label>
     <input id="trophyPhoto" type="file" accept="image/*" capture="user">
     <p class="fineprint">A photo is not used to identify or search for a face. In this demo it stays on this device and is not uploaded.</p>
@@ -210,6 +210,52 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 </main><footer>Rate Me · Built around real interactions, accountability, respect, and community feedback.</footer>
 </div>
 <script>
+/* Multi-page layout: separate windows, shared navigation. */
+(function(){
+ const main=document.querySelector('main');
+ if(!main)return;
+ const original=[...main.children];
+ const pages=[
+  ['profile','Manny’s Profile'],
+  ['community','Community'],
+  ['create','Create Your Profile'],
+  ['payments','Secure Payments'],
+  ['invitations','Invitations']
+ ];
+ const nav=document.createElement('nav');nav.className='page-nav';nav.setAttribute('aria-label','Rate Me pages');
+ const host=document.createElement('div');host.id='pageHost';
+ const containers={};
+ pages.forEach(([id,label],i)=>{
+  const b=document.createElement('button');b.type='button';b.className='page-tab';b.textContent=label;b.dataset.page=id;b.setAttribute('aria-current',i===0?'page':'false');nav.appendChild(b);
+  const p=document.createElement('section');p.className='app-page';p.id='page-'+id;p.hidden=i!==0;host.appendChild(p);containers[id]=p;
+ });
+ main.prepend(host);main.prepend(nav);
+ const profileIds=new Set(['featuredProfiles','sendKudosSection','createProfile','venmoSetup','firstInvites','trophySection']);
+ original.forEach((node,index)=>{
+  const id=node.id||'';
+  if(id==='featuredProfiles'||id==='trophySection')containers.community.appendChild(node);
+  else if(id==='createProfile')containers.create.appendChild(node);
+  else if(id==='venmoSetup')containers.payments.appendChild(node);
+  else if(id==='firstInvites')containers.invitations.appendChild(node);
+  else if(id==='sendKudosSection'||node.classList.contains('feedback-actions')||node.classList.contains('activity')||node.classList.contains('notice'))containers.profile.appendChild(node);
+  else if(index<5)containers.profile.appendChild(node);
+  else if(node.tagName==='SECTION' && node.querySelector('#compliment'))containers.profile.appendChild(node);
+  else if(node.classList.contains('card') && node.textContent.includes('Recent activity'))containers.profile.appendChild(node);
+  else if(node.classList.contains('notice'))containers.profile.appendChild(node);
+ });
+ function showPage(id){
+  pages.forEach(([key])=>{containers[key].hidden=key!==id;const btn=nav.querySelector('[data-page="'+key+'"]');btn.setAttribute('aria-current',key===id?'page':'false');});
+  window.scrollTo({top:0,behavior:'smooth'});
+ }
+ nav.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)showPage(b.dataset.page);});
+})();
+document.getElementById('saveMannyName')?.addEventListener('click',()=>{
+ const value=document.getElementById('editMannyName').value.trim();
+ if(!value){document.getElementById('mannyNameStatus').textContent='Please enter a name.';return;}
+ document.getElementById('mannyProfileName').textContent=value;
+ document.getElementById('mannyHandle').textContent='Profile name · editable demo';
+ document.getElementById('mannyNameStatus').textContent='Name updated in this preview only.';
+});
 let character=90;
 const feedback=document.getElementById('feedback');
 document.getElementById('compliment').addEventListener('click',()=>feedback.textContent='Demo: compliment selected. No payment or score change occurred.');
@@ -292,7 +338,7 @@ document.getElementById('insult').addEventListener('click',()=>{character=Math.m
 document.querySelectorAll('[data-claim]').forEach(button=>button.addEventListener('click',()=>{
   const person=button.dataset.claim;
   const state=document.getElementById(person+'InviteState');
-  const name=person==='manny'?'Manny':'Esaid';
+  const name=person==='manny'?'Manny':'Isai';
   state.textContent='Demo claim complete for '+name+'. Two private compliments are ready to view after sign-in in the full app.';
   button.textContent='✓ Demo invitation claimed';
   button.disabled=true;
@@ -303,7 +349,7 @@ function updateKudosReview(){
  const isManny=kudosRecipient.value==='manny';
  const name=isManny?'Manny':'Isai';
  document.getElementById('kudosHeading').textContent=name+"'s Kudos";
- document.getElementById('kudosDescription').textContent=isManny?'Charismatic 🍸 · Witty 🧠':'Loyal 🛡️ · Selfless ❤️‍🩹';
+ document.getElementById('kudosDescription').textContent=isManny?'Classy 🍸😉👉✨ · Witty 🧠':'Loyal 🛡️ · Selfless ❤️‍🩹';
  document.getElementById('kudosConfirmText').textContent='You are confirming a $5 Kudos gift intended for '+name+'. The recipient is intended to receive the full $5.';
  document.getElementById('kudosReview').hidden=true;
  document.getElementById('kudosStatus').textContent='Not sent. Review the details before confirming.';
