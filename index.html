@@ -33,6 +33,16 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 .wallet-action{width:100%;background:#fff;color:#1a7140;border-color:#20c76a}
 .wallet-warning{font-size:.8rem;color:#d5ddd6;background:#111713;border-left:3px solid #e7c77b;padding:11px 13px;border-radius:8px}
 @media(max-width:520px){.wallet-grid{grid-template-columns:1fr}}
+
+.invite-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.invite-card{background:#202722;border:1px solid #39443c;border-radius:15px;padding:15px}
+.invite-card h3{margin:0 0 4px;font-size:1.05rem}
+.invite-card p{margin:5px 0;color:var(--muted);font-size:.82rem}
+.invite-count{font-size:1.6rem;font-weight:850;color:#a8efbd;margin:8px 0}
+.invite-code{font-size:.72rem;color:#e7c77b;letter-spacing:.08em}
+.invite-card button{width:100%;margin-top:10px}
+.invite-state{font-size:.78rem;color:#a8efbd;min-height:2.4em;margin-top:8px}
+@media(max-width:520px){.invite-grid{grid-template-columns:1fr}}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand"><img src="icon.svg?v=2" alt=""><span>RATE ME</span></div><small>Reputation • Accountability • Respect</small></header>
@@ -60,7 +70,30 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
   <div class="event" style="margin-top:12px"><span>Public trophy for Manny</span><b>$5.00 · demo only</b></div>
   <p class="fineprint">No charges, transfers, payouts, or bank connections are active. Payment-provider onboarding, identity checks, refunds, disputes, and legal review must be completed before launch.</p>
 </section>
-\n<section class="card section" id="trophySection">
+\n
+<section class="card section" id="firstInvites">
+  <div class="eyebrow">Your first two invitations</div>
+  <h2 style="margin:5px 0 8px">Compliments waiting for Manny & Esaid</h2>
+  <p class="meter-note" style="margin-top:0">Each person has two private compliments reserved in this demo. They remain private and are not shown on a public profile.</p>
+  <div class="invite-grid">
+    <article class="invite-card">
+      <h3>Manny Rivera</h3><div class="invite-code">INVITATION · RM-MANNY-01</div>
+      <div class="invite-count">2 <span style="font-size:.85rem;font-weight:600">private compliments</span></div>
+      <p>Waiting for Manny to claim his invitation.</p>
+      <button class="action compliment" type="button" data-claim="manny">Preview Manny's claim</button>
+      <div class="invite-state" id="mannyInviteState" role="status">Not claimed · demo only</div>
+    </article>
+    <article class="invite-card">
+      <h3>Esaid</h3><div class="invite-code">INVITATION · RM-ESAID-01</div>
+      <div class="invite-count">2 <span style="font-size:.85rem;font-weight:600">private compliments</span></div>
+      <p>Waiting for Esaid to claim their invitation.</p>
+      <button class="action compliment" type="button" data-claim="esaid">Preview Esaid's claim</button>
+      <div class="invite-state" id="esaidInviteState" role="status">Not claimed · demo only</div>
+    </article>
+  </div>
+  <p class="fineprint">Claiming is simulated on this device. A real invitation must use a private link or one-time code and verify the recipient without face recognition. No money or real compliments are transferred in this prototype.</p>
+</section>
+<section class="card section" id="trophySection">
   <div class="eyebrow">Public recognition</div>
   <h2 style="margin:5px 0 8px">Give Manny a trophy</h2>
   <p class="meter-note" style="margin-top:0">A public badge is different from a private compliment. You can nominate someone for a quality you appreciate; they decide whether it appears on their profile.</p>
@@ -93,5 +126,14 @@ const feedback=document.getElementById('feedback');
 document.getElementById('compliment').addEventListener('click',()=>feedback.textContent='Demo: compliment selected. No payment or score change occurred.');
 document.getElementById('connectBankPreview').addEventListener('click',()=>{document.getElementById('bankStatus').textContent='Not connected: Rate Me is still in prototype mode. We will only enable a provider-hosted bank connection after business verification, compliance review, and secure backend setup.';});\ndocument.getElementById('sendTrophy').addEventListener('click',()=>{const who=document.getElementById('trophyName').value.trim()||'This person';const quality=(document.getElementById('trophyQuality').value.trim()||'Appreciated').toUpperCase();document.getElementById('trophyStatus').textContent='Demo invitation created for '+who+': “'+quality+'”. It is pending their approval and is not public yet. No payment was collected.';document.getElementById('sendTrophy').textContent='✓ Demo invitation created';document.getElementById('recipientDecision').hidden=false;});\ndocument.getElementById('acceptTrophy').addEventListener('click',()=>{const quality=(document.getElementById('trophyQuality').value.trim()||'Appreciated').toUpperCase();document.getElementById('acceptedBadge').textContent='🍸😉👉✨  '+quality;document.getElementById('acceptedBadge').style.display='block';document.getElementById('trophyStatus').textContent='Demo: recipient accepted. The trophy is now shown on the sample profile.';document.getElementById('recipientDecision').hidden=true;});\ndocument.getElementById('declineTrophy').addEventListener('click',()=>{document.getElementById('trophyStatus').textContent='Demo: recipient declined. Nothing was added to the public profile.';document.getElementById('recipientDecision').hidden=true;});
 document.getElementById('insult').addEventListener('click',()=>{character=Math.max(0,character-2);document.getElementById('character').textContent=character;document.getElementById('characterFill').style.width=character+'%';feedback.textContent='Demo: insult selected. Character Meter decreased by 2 as a temporary prototype example.';});
+
+document.querySelectorAll('[data-claim]').forEach(button=>button.addEventListener('click',()=>{
+  const person=button.dataset.claim;
+  const state=document.getElementById(person+'InviteState');
+  const name=person==='manny'?'Manny':'Esaid';
+  state.textContent='Demo claim complete for '+name+'. Two private compliments are ready to view after sign-in in the full app.';
+  button.textContent='✓ Demo invitation claimed';
+  button.disabled=true;
+}));
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
