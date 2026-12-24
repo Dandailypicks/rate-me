@@ -136,6 +136,25 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
   <h2 style="margin:5px 0 8px">Connect your Venmo</h2>
   <p class="meter-note" style="margin-top:0">Rate Me will not hold money. Each member can add their own Venmo profile, and the sender completes any payment directly in Venmo.</p>
   <div class="profile-editor">
+  <div class="wallet-grid" id="paymentOptions">
+    <div class="wallet-tile">
+      <small>PAY WITH A CARD</small><b>Credit or debit card</b>
+      <p class="profile-note">Visa, Mastercard, American Express, and other supported cards through a secure payment provider.</p>
+      <span class="wallet-status">Secure setup · coming soon</span>
+      <button class="action wallet-action" id="connectCard" type="button" style="margin-top:12px">Set up card payments</button>
+      <p class="profile-note" id="cardStatus" role="status">No card connected.</p>
+    </div>
+    <div class="wallet-tile">
+      <small>PAY WITH PAYPAL</small><b>PayPal account</b>
+      <p class="profile-note">Add your public PayPal.Me link. Never enter your PayPal password here.</p>
+      <label for="paypalLink" class="profile-note">Your PayPal.Me link</label>
+      <input id="paypalLink" placeholder="https://paypal.me/YourName" autocomplete="url" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0e1310;color:var(--text);font:inherit">
+      <button class="action wallet-action" id="savePaypal" type="button" style="margin-top:10px">Save PayPal link</button>
+      <p class="profile-note" id="paypalStatus" role="status">No PayPal link saved.</p>
+      <a id="paypalOpen" href="#" target="_blank" rel="noopener" hidden style="color:#a8efbd">Open my PayPal.Me</a>
+    </div>
+  </div>
+  <div class="wallet-warning" style="margin:12px 0 18px"><b>How payments should work:</b> the sender chooses card, Venmo, or PayPal. The recipient independently chooses an approved payout destination. Rate Me should never collect or store card numbers, security codes, bank logins, or payment passwords.</div>
     <label for="venmoUsername">Your Venmo username</label>
     <input id="venmoUsername" placeholder="e.g. Kenny-Cano" autocomplete="off" inputmode="text">
     <button class="action wallet-action" id="saveVenmo" type="button">Save my Venmo profile</button>
@@ -260,6 +279,33 @@ let character=90;
 const feedback=document.getElementById('feedback');
 document.getElementById('compliment').addEventListener('click',()=>feedback.textContent='Demo: compliment selected. No payment or score change occurred.');
 
+// Card and PayPal setup previews. No card details or passwords are collected.
+document.getElementById('connectCard').addEventListener('click',()=>{
+ document.getElementById('cardStatus').textContent='Secure card onboarding is not connected yet. When enabled, this button will open the payment provider’s hosted card form; Rate Me will not see or store your card number or security code.';
+});
+function cleanPayPalLink(value){
+ const raw=(value||'').trim();
+ if(!raw)return '';
+ try{
+  const u=new URL(raw);
+  if(u.protocol!=='https:' || !['paypal.me','www.paypal.me'].includes(u.hostname.toLowerCase()))return '';
+  return u.href.replace(/\\/$/,'');
+ }catch(e){return '';}
+}
+document.getElementById('savePaypal').addEventListener('click',()=>{
+ const link=cleanPayPalLink(document.getElementById('paypalLink').value);
+ const status=document.getElementById('paypalStatus');
+ if(!link){status.textContent='Enter a valid secure PayPal.Me link, such as https://paypal.me/YourName.';return;}
+ document.getElementById('paypalLink').value=link;
+ document.getElementById('paypalOpen').href=link;
+ document.getElementById('paypalOpen').hidden=false;
+ status.textContent='PayPal.Me link saved in this browser preview. This is not an authenticated PayPal connection.';
+ try{localStorage.setItem('rateMePayPalLink',link);}catch(e){}
+});
+try{
+ const savedPayPal=localStorage.getItem('rateMePayPalLink');
+ if(savedPayPal){document.getElementById('paypalLink').value=savedPayPal;document.getElementById('paypalOpen').href=savedPayPal;document.getElementById('paypalOpen').hidden=false;document.getElementById('paypalStatus').textContent='PayPal.Me link loaded from this browser preview.';}
+}catch(e){}
 // Venmo profile-link demo. No credentials or payment details are collected.
 function cleanVenmoUsername(value){
  return (value||'').trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?venmo\.com\/u\//i,'').replace(/\/$/,'');
