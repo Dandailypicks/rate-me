@@ -131,19 +131,31 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
   <div id="myProfilePreview" hidden class="kudos-box"><b id="myProfileName">Kenny Cano</b><p id="myProfilePronouns" class="profile-note"></p><p class="profile-note">Your profile preview · not published</p></div>
  </div>
 </section>
-<section class="card section" id="walletSection">
-  <div class="eyebrow">Secure payments · setup preview</div>
-  <h2 style="margin:5px 0 8px">Bank connections & payouts</h2>
-  <p class="meter-note" style="margin-top:0">Your bank connection should happen through a regulated payment provider's secure, hosted flow—not through a Rate Me form.</p>
-  <div class="wallet-grid">
-    <div class="wallet-tile"><small>Your account</small><b>Bank connection</b><span class="wallet-status">Not connected</span><p class="fineprint">No bank details are stored in this prototype.</p></div>
-    <div class="wallet-tile"><small>Manny's account</small><b>Recipient payout setup</b><span class="wallet-status">Waiting for Manny</span><p class="fineprint">Manny must sign up and complete his own secure onboarding.</p></div>
+<section class="card section" id="venmoSetup">
+  <div class="eyebrow">Secure payments · Venmo connection</div>
+  <h2 style="margin:5px 0 8px">Connect your Venmo</h2>
+  <p class="meter-note" style="margin-top:0">Rate Me will not hold money. Each member can add their own Venmo profile, and the sender completes any payment directly in Venmo.</p>
+  <div class="profile-editor">
+    <label for="venmoUsername">Your Venmo username</label>
+    <input id="venmoUsername" placeholder="e.g. Kenny-Cano" autocomplete="off" inputmode="text">
+    <button class="action wallet-action" id="saveVenmo" type="button">Save my Venmo profile</button>
+    <p class="profile-note" id="venmoStatus" role="status" aria-live="polite">Not connected. Add your public Venmo username to create your payment link and QR code on this device.</p>
+    <div id="venmoQrPanel" hidden class="kudos-box" style="text-align:center">
+      <b>Your Venmo QR code</b>
+      <p class="profile-note">People can scan this to open your Venmo profile. They still review and send payment inside Venmo.</p>
+      <img id="venmoQr" alt="QR code for your Venmo profile" width="220" height="220" style="display:block;margin:12px auto;background:white;padding:10px;border-radius:12px">
+      <p><a id="venmoOpen" href="#" target="_blank" rel="noopener" style="color:#a8efbd">Open my Venmo profile</a></p>
+      <button class="action compliment" id="changeVenmo" type="button">Edit Venmo username</button>
+    </div>
   </div>
-  <button class="action wallet-action" id="connectBankPreview" type="button">Connect my bank securely · coming soon</button>
-  <p class="fineprint" id="bankStatus" role="status" aria-live="polite">Provider integration is not configured. This button will not open a bank login or move money.</p>
-  <div class="wallet-warning"><b>Security rule:</b> Never type or send your bank username, password, full account number, routing number, or one-time security code in Rate Me messages or forms. We will not ask you to share those details with Kenny or Manny.</div>
-  <div class="event" style="margin-top:12px"><span>Public trophy for Manny</span><b>$5.00 · demo only</b></div>
-  <p class="fineprint">No charges, transfers, payouts, or bank connections are active. Payment-provider onboarding, identity checks, refunds, disputes, and legal review must be completed before launch.</p>
+  <div class="divider" style="height:1px;background:var(--line);margin:18px 0"></div>
+  <h2 style="margin:0 0 8px">Scan a member's Venmo QR</h2>
+  <p class="meter-note" style="margin-top:0">Allow camera access, scan their code, verify the recipient's name, then finish the payment in Venmo.</p>
+  <button class="action wallet-action" id="startVenmoScan" type="button">Scan QR with camera</button>
+  <div id="venmoScanner" hidden style="margin-top:12px"></div>
+  <p id="scanStatus" class="profile-note" role="status" aria-live="polite">Camera is off.</p>
+  <div class="wallet-warning"><b>Important:</b> This prototype only creates a public Venmo profile link and QR code. It does not authenticate with Venmo, confirm a payment, or transfer money. Venmo's rules distinguish personal payments from commercial transactions; before charging a fixed $5 for Kudos, confirm the permitted account/payment type with Venmo. Never enter your Venmo password, bank login, or verification code into Rate Me.</div>
+  <p class="fineprint">Your username is saved only in this browser for this demo. A real member profile needs an account and secure backend before the connection can sync across devices.</p>
 </section>
 
 
@@ -201,7 +213,77 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 let character=90;
 const feedback=document.getElementById('feedback');
 document.getElementById('compliment').addEventListener('click',()=>feedback.textContent='Demo: compliment selected. No payment or score change occurred.');
-document.getElementById('connectBankPreview').addEventListener('click',()=>{document.getElementById('bankStatus').textContent='Not connected: Rate Me is still in prototype mode. We will only enable a provider-hosted bank connection after business verification, compliance review, and secure backend setup.';});
+
+// Venmo profile-link demo. No credentials or payment details are collected.
+function cleanVenmoUsername(value){
+ return (value||'').trim().replace(/^@/,'').replace(/^https?:\\/\\/(www\\.)?venmo\\.com\\/u\\//i,'').replace(/\\/$/,'');
+}
+function showVenmoProfile(username){
+ const profileUrl='https://venmo.com/u/'+encodeURIComponent(username);
+ document.getElementById('venmoQr').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data='+encodeURIComponent(profileUrl);
+ document.getElementById('venmoOpen').href=profileUrl;
+ document.getElementById('venmoQrPanel').hidden=false;
+ document.getElementById('venmoStatus').textContent='Profile link ready for @'+username+'. This is a link preview, not a verified Venmo connection.';
+}
+document.getElementById('saveVenmo').addEventListener('click',()=>{
+ const username=cleanVenmoUsername(document.getElementById('venmoUsername').value);
+ if(!/^[A-Za-z0-9_-]{3,30}$/.test(username)){
+  document.getElementById('venmoStatus').textContent='Please enter a valid Venmo username (3–30 letters, numbers, underscores, or hyphens).';
+  return;
+ }
+ try{localStorage.setItem('rateMeVenmoUsername',username);}catch(e){}
+ showVenmoProfile(username);
+});
+document.getElementById('changeVenmo').addEventListener('click',()=>{
+ document.getElementById('venmoQrPanel').hidden=true;
+ document.getElementById('venmoUsername').focus();
+});
+try{
+ const savedVenmo=localStorage.getItem('rateMeVenmoUsername');
+ if(savedVenmo){document.getElementById('venmoUsername').value=savedVenmo;showVenmoProfile(savedVenmo);}
+}catch(e){}
+let venmoScanner=null;
+document.getElementById('startVenmoScan').addEventListener('click',async()=>{
+ const status=document.getElementById('scanStatus');
+ const region=document.getElementById('venmoScanner');
+ const button=document.getElementById('startVenmoScan');
+ if(venmoScanner){
+  try{await venmoScanner.stop();venmoScanner.clear();}catch(e){}
+  venmoScanner=null;region.hidden=true;button.textContent='Scan QR with camera';status.textContent='Camera is off.';return;
+ }
+ region.hidden=false;status.textContent='Requesting camera permission…';
+ if(!window.Html5Qrcode){
+  const script=document.createElement('script');
+  script.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+  script.onload=()=>startRateMeScanner();
+  script.onerror=()=>{status.textContent='QR scanner could not load. You can still use your phone camera to scan a Venmo QR code.';};
+  document.head.appendChild(script);
+ }else startRateMeScanner();
+});
+async function startRateMeScanner(){
+ const status=document.getElementById('scanStatus');
+ const region=document.getElementById('venmoScanner');
+ const button=document.getElementById('startVenmoScan');
+ try{
+  venmoScanner=new Html5Qrcode('venmoScanner');
+  await venmoScanner.start({facingMode:'environment'},{fps:10,qrbox:{width:220,height:220}},async decoded=>{
+   let parsed;
+   try{parsed=new URL(decoded);}catch(e){status.textContent='That QR code is not a valid web link. Please scan a Venmo profile QR.';return;}
+   if(parsed.hostname!=='venmo.com' && parsed.hostname!=='www.venmo.com'){
+    status.textContent='This QR code is not a Venmo profile link. Please scan the recipient’s Venmo QR.';return;
+   }
+   const target=parsed.href;
+   status.textContent='Venmo link scanned. Confirm the recipient in Venmo before paying.';
+   try{await venmoScanner.stop();}catch(e){}
+   venmoScanner=null;region.hidden=true;button.textContent='Scan QR with camera';
+   window.open(target,'_blank','noopener');
+  });
+  button.textContent='Stop scanner';status.textContent='Camera is on. Point it at a Venmo profile QR code.';
+ }catch(e){
+  venmoScanner=null;status.textContent='Camera could not start. Check browser camera permission and try again.';
+ }
+}
+
 document.getElementById('sendTrophy').addEventListener('click',()=>{const who=document.getElementById('trophyName').value.trim()||'This person';const quality=(document.getElementById('trophyQuality').value.trim()||'Appreciated').toUpperCase();document.getElementById('trophyStatus').textContent='Demo invitation created for '+who+': “'+quality+'”. It is pending their approval and is not public yet. No payment was collected.';document.getElementById('sendTrophy').textContent='✓ Demo invitation created';document.getElementById('recipientDecision').hidden=false;});
 document.getElementById('acceptTrophy').addEventListener('click',()=>{const quality=(document.getElementById('trophyQuality').value.trim()||'Appreciated').toUpperCase();document.getElementById('acceptedBadge').textContent='🍸😉👉✨  '+quality;document.getElementById('acceptedBadge').style.display='block';document.getElementById('trophyStatus').textContent='Demo: recipient accepted. The trophy is now shown on the sample profile.';document.getElementById('recipientDecision').hidden=true;});
 document.getElementById('declineTrophy').addEventListener('click',()=>{document.getElementById('trophyStatus').textContent='Demo: recipient declined. Nothing was added to the public profile.';document.getElementById('recipientDecision').hidden=true;});
