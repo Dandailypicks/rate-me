@@ -61,6 +61,12 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 .profile-note{color:var(--muted);font-size:.76rem}
 .kudos-box{border:1px solid #5c694e;background:linear-gradient(145deg,#20291f,#171d19);border-radius:16px;padding:16px;margin-top:14px}
 .kudos-box .price-row{border-top:0}
+.rate-profile-preview{margin:16px auto 0;max-width:360px;min-height:190px;padding:24px 18px;border:1px solid #68785f;border-radius:18px;background:linear-gradient(145deg,#20291f,#111713);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;box-shadow:0 12px 28px #0005}
+.rate-profile-preview[hidden]{display:none!important}
+.rate-profile-preview img{width:112px;height:112px;object-fit:cover;border-radius:50%;border:2px solid #a7d5b5;margin:0 auto}
+.rate-profile-preview img[hidden]{display:none!important}
+.rate-profile-preview b{font-size:1.5rem;letter-spacing:.01em}
+.rate-profile-preview p{margin:0;text-align:center}
 .kudos-confirm{width:100%;background:linear-gradient(110deg,#c8e7bd,#f3d58c);color:#171a15;border:0}
 @media(max-width:600px){.profile-gallery{grid-template-columns:1fr}}
 .page-nav{display:flex;gap:8px;overflow-x:auto;padding:14px 0 16px;border-bottom:1px solid var(--line);scrollbar-width:thin}.page-tab{flex:0 0 auto;border:1px solid #455248;border-radius:999px;padding:10px 14px;background:#18201b;color:#dce8df;font:700 .82rem inherit;cursor:pointer}.page-tab[aria-current="page"]{background:linear-gradient(110deg,#d6f0dc,#e8d49c);color:#182018;border-color:#e8d49c}.app-page{padding-top:8px}.app-page[hidden]{display:none!important}.app-page>.section:first-child{margin-top:8px}.profile-editor input{min-width:0}.profile .profile-editor{max-width:300px;margin-left:auto!important;margin-right:auto!important}.page-tab:focus-visible{outline:3px solid var(--gold);outline-offset:3px}@media(max-width:600px){.page-nav{margin:0 -8px;padding-left:8px;padding-right:8px}.page-tab{padding:9px 12px;font-size:.78rem}}</style></head>
@@ -119,7 +125,7 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 </section>
 <section class="card section" id="createProfile">
  <div class="eyebrow">Make your own profile</div>
- <h2 style="margin:5px 0 8px">Create Kenny's profile</h2>
+ <h2 style="margin:5px 0 8px">Create your profile</h2>
  <p class="meter-note" style="margin-top:0">Use the name you want people to know you by. It does not need to be unique. Pronouns are optional.</p>
  
  <div class="kudos-box" id="accountPanel" style="margin:14px 0">
@@ -148,19 +154,18 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
   <p class="profile-note">Do you want to use your own picture, or a picture you have the person's permission to use?</p>
   <label for="photoPermission">Photo permission</label>
   <select id="photoPermission"><option value="">Choose one…</option><option value="own">This is my own photo</option><option value="permission">I have the person's permission</option><option value="none">No photo for now</option></select>
-  <label for="myPhoto">Take a photo or choose one from your phone</label>
-  <input id="myPhoto" type="file" accept="image/*" capture="user">
-  <label for="photoSearch">Find a picture you like</label>
-  <input id="photoSearch" type="search" placeholder="Search: sunset, landscape, abstract…">
-  <button class="action wallet-action" id="searchPhotoButton" type="button">Search free-use photos</button>
-  <p class="profile-note">Search opens Unsplash in a new tab. Choose an image you are allowed to use, download it, then select it above. For another person's face, get their explicit permission first.</p>
+  <label for="myPhoto">Choose a profile photo from your phone</label>
+  <input id="myPhoto" type="file" accept="image/*">
+  <p class="profile-note">Choose a photo from your phone's photo library. Only use a photo you own or have permission to use.</p>
   <div id="photoStatus" class="profile-note" role="status" aria-live="polite">No photo selected.</div>
   <button class="action compliment" id="previewProfile" type="button">Preview my profile</button>
   <button class="action wallet-action" id="saveAccountProfile" type="button">Save my profile to Rate Me</button>
   <p class="profile-note" id="profileSaveStatus" role="status" aria-live="polite">Your preview is local until you sign in and save it.</p>
-  <div id="myProfilePreview" hidden class="kudos-box">
-   <img id="myProfilePhotoPreview" alt="Your selected profile picture" hidden style="width:112px;height:112px;object-fit:cover;border-radius:50%;display:block;margin:0 0 12px;border:2px solid #a7d5b5">
-   <b id="myProfileName">Kenny Cano</b><p id="myProfilePronouns" class="profile-note"></p><p class="profile-note">Your profile preview · not published</p>
+  <div id="myProfilePreview" hidden class="rate-profile-preview">
+   <img id="myProfilePhotoPreview" alt="Your selected profile picture" hidden>
+   <b id="myProfileName">Kenny</b>
+   <p id="myProfilePronouns" class="profile-note"></p>
+   <p class="profile-note">Your profile preview · not published</p>
   </div>
  </div>
 </section>
@@ -468,14 +473,9 @@ document.getElementById('myPhoto').addEventListener('change',event=>{
  reader.onerror=()=>{status.textContent='The photo could not be read. Try another image.';};
  reader.readAsDataURL(file);
 });
-document.getElementById('searchPhotoButton').addEventListener('click',()=>{
- const q=document.getElementById('photoSearch').value.trim();
- if(!q){document.getElementById('photoStatus').textContent='Type what kind of picture you want to search for first.';return;}
- window.open('https://unsplash.com/s/photos/'+encodeURIComponent(q),'_blank','noopener');
- document.getElementById('photoStatus').textContent='Choose a photo you have permission to use, download it, then select it from your phone above.';
-});
 document.getElementById('previewProfile').addEventListener('click',()=>{
- const name=document.getElementById('displayName').value.trim();
+ const fullName=document.getElementById('displayName').value.trim();
+ const name=fullName.split(/\s+/)[0]||'';
  const permission=document.getElementById('photoPermission').value;
  const status=document.getElementById('photoStatus');
  if(selectedPhotoDataUrl && !['own','permission'].includes(permission)){
@@ -582,7 +582,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
  }
  saveProfile.addEventListener('click',async()=>{
   if(!currentUser){message(saveStatus,'Please create an account or sign in first.');return;}
-  const display_name=document.getElementById('displayName').value.trim();
+  const display_name=document.getElementById('displayName').value.trim().split(/\s+/)[0];
   if(!display_name||display_name.length>60){message(saveStatus,'Enter a name between 1 and 60 characters.');return;}
   const photoPermission=document.getElementById('photoPermission').value;
   if(selectedPhotoFile && !['own','permission'].includes(photoPermission)){
@@ -608,7 +608,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
   }
   if(result.error)message(saveStatus,'Profile was not saved: '+result.error.message);
   else{
-   document.getElementById('myProfileName').textContent=display_name;
+   document.getElementById('myProfileName').textContent=display_name.split(/\s+/)[0];
    document.getElementById('myProfilePreview').hidden=false;
    if(avatar_url){updateProfilePhotoPreview(avatar_url);}
    message(saveStatus,'Your Rate Me profile is saved to your account.');
