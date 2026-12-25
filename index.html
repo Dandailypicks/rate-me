@@ -775,15 +775,8 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
    let avatar_url=existingAvatarUrl||null;
 
    if(selectedPhotoFile){
-    const bucketCheck=await client.storage.getBucket('avatars');
-    if(bucketCheck.error){
-     if(/not found|does not exist|missing/i.test(bucketCheck.error.message||'')){
-      throw new Error('Photo storage is not set up yet. In Supabase SQL Editor, run the project file supabase/setup_avatar_storage.sql, then try again.');
-     }
-     throw new Error('Could not access photo storage: '+bucketCheck.error.message);
-    }
-
-    const extension=(selectedPhotoFile.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+    const extensionByType={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
+    const extension=extensionByType[selectedPhotoFile.type]||'jpg';
     const filePath=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,9)+'.'+extension;
     const upload=await client.storage.from('avatars').upload(filePath,selectedPhotoFile,{
      cacheControl:'3600',
@@ -792,8 +785,11 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
     });
     if(upload.error){
      const detail=upload.error.message||'Unknown storage error';
+     if(/bucket not found|does not exist|no such bucket|not found/i.test(detail)){
+      throw new Error('The avatars storage bucket is missing. Run supabase/setup_profiles_and_avatars.sql in this project’s SQL Editor, then try again. Details: '+detail);
+     }
      if(/row-level security|permission|not authorized|policy/i.test(detail)){
-      throw new Error('Supabase blocked the photo upload. Run supabase/setup_avatar_storage.sql in this project’s SQL Editor to create the bucket and upload permissions. Details: '+detail);
+      throw new Error('Supabase blocked the photo upload. Run supabase/setup_profiles_and_avatars.sql in this project’s SQL Editor to create the bucket and upload permissions. Details: '+detail);
      }
      throw new Error('Photo upload failed: '+detail);
     }
