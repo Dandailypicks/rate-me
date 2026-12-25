@@ -1,22 +1,21 @@
-# Rate Me — secure foundation
+# Rate Me — security foundation
 
-## Current state
-The deployed Rate Me site is still a prototype. This repository now includes the first database migration for a real account foundation. It does not turn on registration by itself.
+## Current working foundation
+The live frontend uses Supabase email/password authentication and the existing `public.profiles` schema:
+`id`, `username`, `display_name`, `avatar_url`, `reputation`, and `created_at`.
 
-## Planned first milestone
-- Supabase Auth handles registration, sign-in, verification, and sessions.
-- PostgreSQL stores only the member's chosen display name, optional pronouns/bio, private avatar path, and visibility choice.
-- Row Level Security (RLS) ensures members can manage only their own profile. Signed-out visitors can read only profiles that explicitly opt into public visibility.
-- Profile photos are stored in a private bucket with per-user folder policies. The first release does not expose photos publicly.
-- No facial recognition, face matching, biometric templates, bank credentials, card numbers, ratings, insults, or payments are included in this first milestone.
+For the current app, run `supabase/setup_profiles_and_avatars.sql` in the Supabase SQL Editor. It enables row-level security so an authenticated member can read/create/update only their own profile row, and it configures an `avatars` bucket with per-user upload/update/delete policies.
 
-## Setup
-1. Create a Supabase project on the Free plan for development/testing. Free projects can pause after a week of inactivity and do not include automatic database backups; do not treat this as a production reliability plan.
-2. In Supabase SQL Editor, run supabase/migrations/001_secure_accounts.sql.
-3. Configure Auth email confirmation and the allowed site URL/redirect URLs for the deployed Rate Me domain.
-4. Add only the Supabase project URL and publishable/anon key to the frontend configuration. These are public client values; never place a service-role/secret key in browser code or GitHub.
-5. Verify RLS using two separate test accounts: account A must not read/update account B's private profile or avatar. Verify signed-out visitors cannot read private profiles or any avatar objects.
-6. Only after those checks should the account UI be connected and the feature described as ready for personal data.
+The frontend stores only a public avatar URL in `profiles.avatar_url`. The bucket is public for image delivery; only authenticated users can upload to their own user-id folder. Do not upload sensitive or private images under this configuration.
 
-## Security boundary
-This is an initial foundation, not a security audit or launch approval. Do not upload real personal photos or sensitive information until auth, RLS, storage policies, deletion, abuse controls, and recovery procedures have been tested. Keep payments disabled until a compliant marketplace/payout design has been reviewed.
+Set the Supabase Auth Site URL to `https://rate-me-3b5t.onrender.com` and add `https://rate-me-3b5t.onrender.com/` to the allowed redirect URLs.
+
+## Important schema distinction
+`supabase/migrations/001_secure_accounts.sql` is an alternate design for a different private-avatar schema using `avatar_path`, `is_public`, and `private-avatars`. It is **not** the setup script for the current live frontend. Do not apply it to the current project without a planned database and frontend migration.
+
+## Features not yet production-ready
+- Compliments, insults, Kudos, trophies, and invitation claims are local previews only; they do not write community records.
+- PayPal and Venmo fields only create local link previews. Card payments are not connected.
+- The app does not yet have production-grade moderation, identity verification, abuse reporting/appeals, data export/deletion tools, or payment processing.
+
+Keep real payments disabled until a compliant payment architecture is reviewed. Keep ratings and sensitive feedback private until moderation, abuse prevention, appeals, privacy, and legal workflows are designed and tested.
