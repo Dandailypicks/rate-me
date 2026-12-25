@@ -312,7 +312,18 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
   else if(node.classList.contains('card') && node.textContent.includes('Recent activity'))containers.profile.appendChild(node);
   else if(node.classList.contains('notice'))containers.profile.appendChild(node);
  });
+ let currentPage='profile';
+ let previousPage='community';
+ const backButton=document.createElement('button');
+ backButton.type='button';
+ backButton.className='page-tab';
+ backButton.textContent='← Back';
+ backButton.setAttribute('aria-label','Go back to the previous Rate Me page');
+ backButton.addEventListener('click',()=>showPage(previousPage==='create'?'profile':previousPage));
+ containers.create.prepend(backButton);
  function showPage(id){
+  if(!containers[id])return;
+  if(id!==currentPage){previousPage=currentPage;currentPage=id;}
   pages.forEach(([key])=>{containers[key].hidden=key!==id;const btn=nav.querySelector('[data-page="'+key+'"]');btn.setAttribute('aria-current',key===id?'page':'false');});
   window.scrollTo({top:0,behavior:'smooth'});
  }
