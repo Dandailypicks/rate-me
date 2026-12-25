@@ -289,7 +289,8 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
  original.forEach((node,index)=>{
   const id=node.id||'';
   if(id==='featuredProfiles'||id==='trophySection')containers.community.appendChild(node);
-  else if(id==='createProfile')containers.create.appendChild(node);\n  else if(id==='sendKudosSection')containers.kudos.appendChild(node);
+  else if(id==='createProfile')containers.create.appendChild(node);
+  else if(id==='sendKudosSection')containers.kudos.appendChild(node);
   else if(id==='venmoSetup')containers.payments.appendChild(node);
   else if(id==='firstInvites')containers.invitations.appendChild(node);
   else if(node.classList.contains('feedback-actions')||node.classList.contains('activity')||node.classList.contains('notice'))containers.profile.appendChild(node);
@@ -325,7 +326,7 @@ function cleanPayPalLink(value){
  try{
   const u=new URL(raw);
   if(u.protocol!=='https:' || !['paypal.me','www.paypal.me'].includes(u.hostname.toLowerCase()))return '';
-  return u.href.replace(/\\/$/,'');
+  return u.href.replace(/\/$/,'');
  }catch(e){return '';}
 }
 document.getElementById('savePaypal').addEventListener('click',()=>{
@@ -478,7 +479,7 @@ document.getElementById('previewProfile').addEventListener('click',()=>{
  const permission=document.getElementById('photoPermission').value;
  const status=document.getElementById('photoStatus');
  if(selectedPhotoDataUrl && !['own','permission'].includes(permission)){
-  status.textContent='Please confirm this is your photo or that you have the person's permission to use it.';
+  status.textContent='Please confirm this is your photo or that you have permission to use it.';
   document.getElementById('photoPermission').focus();return;
  }
  if(!name){document.getElementById('profileSaveStatus').textContent='Please enter the name you want on your profile.';return;}
