@@ -38,12 +38,12 @@ values (
   'avatars',
   'avatars',
   true,
-  5242880,
+  26214400,
   array['image/jpeg','image/png','image/webp','image/gif']
 )
 on conflict (id) do update
 set public = true,
-    file_size_limit = 5242880,
+    file_size_limit = 26214400,
     allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Public can view Rate Me avatars" on storage.objects;
