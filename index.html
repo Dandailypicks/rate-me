@@ -540,7 +540,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
   try{
    const {email,password}=credentials();
    signUp.disabled=true;message(status,'Creating your account…');
-   const {data,error}=await client.auth.signUp({email,password});
+   const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://rate-me-3b5t.onrender.com/'}});
    if(error)throw error;
    if(data.session){
     setSignedIn(data.user);
