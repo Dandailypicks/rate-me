@@ -151,13 +151,10 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
   <label for="pronouns">Pronouns · optional</label>
   <select id="pronouns"><option value="">I'd rather not say</option><option>he/him</option><option>she/her</option><option>they/them</option><option>he/they</option><option>she/they</option><option>use my name</option></select>
   <h3 style="margin:18px 0 4px">Choose your profile picture</h3>
-  <p class="profile-note">Do you want to use your own picture, or a picture you have the person's permission to use?</p>
-  <label for="photoPermission">Photo permission</label>
-  <select id="photoPermission"><option value="">Choose one…</option><option value="own">This is my own photo</option><option value="permission">I have the person's permission</option><option value="none">No photo for now</option></select>
   <label for="myPhoto">Profile photo (optional)</label>
   <button class="action wallet-action" id="openPhotoPicker" type="button">Choose photo from library</button>
   <input id="myPhoto" type="file" accept="image/*" aria-label="Choose a profile photo" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
-  <p class="profile-note">Choose a JPG, PNG, WebP, GIF, or iPhone HEIC/HEIF photo up to 25 MB. HEIC/HEIF photos are converted to JPEG when saved. Use a photo you own or have permission to use. A photo is optional.</p>
+  <p class="profile-note">Choose a JPG, PNG, WebP, GIF, or iPhone HEIC/HEIF photo up to 25 MB. HEIC/HEIF photos are converted to JPEG when saved. A profile photo is optional.</p>
   <div id="photoStatus" class="profile-note" role="status" aria-live="polite">No profile photo selected. You can add one or continue without a photo.</div>
   <div id="photoAdjustments" class="profile-editor" hidden style="margin-top:10px">
    <p class="profile-note">Photo selected. You can replace it or remove it.</p>
@@ -166,7 +163,6 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
     <button class="action insult" id="removePhoto" type="button">Remove photo</button>
    </div>
   </div>
-  <button class="action compliment" id="previewProfile" type="button">Preview my profile</button>
   <button class="action wallet-action" id="saveAccountProfile" type="button">Save my profile to Rate Me</button>
   <p class="profile-note" id="profileSaveStatus" role="status" aria-live="polite">Your preview is local until you sign in and save it.</p>
   <div id="myProfilePreview" hidden class="rate-profile-preview">
@@ -525,8 +521,9 @@ photoPicker.addEventListener('change',event=>{
   removePhotoRequested=false;
   updateProfilePhotoPreview(dataUrl);
   document.getElementById('photoAdjustments').hidden=false;
-  document.getElementById('myProfilePreview').hidden=true;
-  setPhotoStatus('Photo selected. Choose “Save my profile to Rate Me” to upload it to your account.');
+  updateProfilePreviewText();
+  document.getElementById('myProfilePreview').hidden=false;
+  setPhotoStatus('Photo selected. Your picture is previewed below. Choose “Save my profile to Rate Me” to upload it to your account.');
  };
  reader.onerror=()=>{
   selectedPhotoFile=null;
@@ -547,38 +544,17 @@ document.getElementById('removePhoto').addEventListener('click',()=>{
  setPhotoStatus('Photo removal is pending. Save your profile to confirm the change.');
 });
 
-document.getElementById('previewProfile').addEventListener('click',()=>{
+function updateProfilePreviewText(){
  const fullName=document.getElementById('displayName').value.trim();
- const permission=document.getElementById('photoPermission').value;
- if(!fullName){
-  document.getElementById('profileSaveStatus').textContent='Please enter the name you want on your profile.';
-  return;
- }
- if(selectedPhotoFile&&!['own','permission'].includes(permission)){
-  setPhotoStatus('Please confirm this is your photo or that you have permission to use it.');
-  document.getElementById('photoPermission').focus();
-  return;
- }
  const pronouns=document.getElementById('pronouns').value;
- document.getElementById('myProfileName').textContent=fullName;
- document.getElementById('myProfilePronouns').textContent=pronouns?'Pronouns: '+pronouns:'Pronouns not displayed';
- updateProfilePhotoPreview(selectedPhotoFile?selectedPhotoDataUrl:(removePhotoRequested?'':existingAvatarUrl));
- document.getElementById('myProfilePreview').hidden=false;
- document.getElementById('profileSaveStatus').textContent='Preview ready. It is not public yet.';
+ document.getElementById('myProfileName').textContent=fullName||'Your profile';
+ document.getElementById('myProfilePronouns').textContent=pronouns?'Pronouns: '+pronouns:'';
+}
+document.getElementById('displayName').addEventListener('input',()=>{
+ if(!document.getElementById('myProfilePreview').hidden)updateProfilePreviewText();
 });
-
-document.getElementById('photoPermission').addEventListener('change',()=>{
- const choice=document.getElementById('photoPermission').value;
- if(choice==='none'){
-  selectedPhotoFile=null;
-  selectedPhotoDataUrl='';
-  removePhotoRequested=true;
-  document.getElementById('photoAdjustments').hidden=true;
-  photoPicker.value='';
-  updateProfilePhotoPreview('');
-  document.getElementById('myProfilePreview').hidden=true;
-  setPhotoStatus('No photo selected. Save your profile to remove any currently saved photo.');
- }
+document.getElementById('pronouns').addEventListener('change',()=>{
+ if(!document.getElementById('myProfilePreview').hidden)updateProfilePreviewText();
 });
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
@@ -794,12 +770,6 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
    document.getElementById('displayName').focus();
    return;
   }
-  if(selectedPhotoFile&&!['own','permission'].includes(document.getElementById('photoPermission').value)){
-   message(saveStatus,'Please confirm you own this photo or have permission to use it.');
-   document.getElementById('photoPermission').focus();
-   return;
-  }
-
   setBusy(saveProfile,true);
   message(saveStatus,'Saving your profile…');
   let uploadedPath=null;
