@@ -130,7 +130,7 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
  
  <div class="kudos-box" id="accountPanel" style="margin:14px 0">
   <h3 style="margin:0 0 8px">Your Rate Me account</h3>
-  <p class="profile-note" id="accountIntro">Create an account or sign in. Use an email you can access; Supabase may ask you to confirm it.</p>
+  <p class="profile-note" id="accountIntro">Create an account or sign in. Use an email you can access. Confirm it from the email Supabase sends, then sign in here.</p>
   <div class="profile-editor" id="accountCredentials">
    <label for="accountEmail">Email address</label>
    <input id="accountEmail" type="email" autocomplete="email" placeholder="you@example.com">
@@ -154,11 +154,11 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
   <p class="profile-note">Do you want to use your own picture, or a picture you have the person's permission to use?</p>
   <label for="photoPermission">Photo permission</label>
   <select id="photoPermission"><option value="">Choose one…</option><option value="own">This is my own photo</option><option value="permission">I have the person's permission</option><option value="none">No photo for now</option></select>
-  <label for="myPhoto">Profile photo (required)</label>
+  <label for="myPhoto">Profile photo (optional)</label>
   <button class="action wallet-action" id="openPhotoPicker" type="button">Choose photo from library</button>
   <input id="myPhoto" type="file" accept="image/*" aria-label="Choose a profile photo" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
-  <p class="profile-note">Choose a photo from your iPhone library. Use a photo you own or have permission to use.</p>
-  <div id="photoStatus" class="profile-note" role="status" aria-live="polite">A profile photo is required. No photo selected.</div>
+  <p class="profile-note">Choose a JPG, PNG, WebP, or GIF photo up to 5 MB. Use a photo you own or have permission to use. A photo is optional.</p>
+  <div id="photoStatus" class="profile-note" role="status" aria-live="polite">No profile photo selected. You can add one or continue without a photo.</div>
   <div id="photoAdjustments" class="profile-editor" hidden style="margin-top:10px">
    <p class="profile-note">Photo selected. You can replace it or remove it.</p>
    <div class="actions">
@@ -471,75 +471,113 @@ document.getElementById('confirmKudos').addEventListener('click',()=>{
 });
 let selectedPhotoFile=null;
 let selectedPhotoDataUrl='';
+let existingAvatarUrl='';
+let removePhotoRequested=false;
+
 function updateProfilePhotoPreview(src){
  const img=document.getElementById('myProfilePhotoPreview');
  if(!img)return;
- if(src){img.src=src;img.hidden=false;}else{img.removeAttribute('src');img.hidden=true;}
+ if(src){img.src=src;img.hidden=false;}
+ else{img.removeAttribute('src');img.hidden=true;}
+}
+function setPhotoStatus(text){
+ const status=document.getElementById('photoStatus');
+ if(status)status.textContent=text;
 }
 const photoPicker=document.getElementById('myPhoto');
-function openPhotoLibrary(){photoPicker.value='';photoPicker.click();}
+function openPhotoLibrary(){
+ if(!photoPicker)return;
+ photoPicker.value='';
+ photoPicker.click();
+}
 document.getElementById('openPhotoPicker').addEventListener('click',openPhotoLibrary);
 document.getElementById('chooseAnotherPhoto').addEventListener('click',openPhotoLibrary);
+
 photoPicker.addEventListener('change',event=>{
  const file=event.target.files&&event.target.files[0];
  if(!file)return;
- const status=document.getElementById('photoStatus');
- if(!file.type.startsWith('image/')){status.textContent='Please choose an image file.';photoPicker.value='';return;}
- if(file.size>5*1024*1024){status.textContent='Please choose an image smaller than 5 MB.';photoPicker.value='';return;}
+ const allowedTypes=['image/jpeg','image/png','image/webp','image/gif'];
+ if(!allowedTypes.includes(file.type)){
+  setPhotoStatus('Please choose a JPG, PNG, WebP, or GIF image.');
+  photoPicker.value='';
+  return;
+ }
+ if(file.size>5*1024*1024){
+  setPhotoStatus('Please choose an image smaller than 5 MB.');
+  photoPicker.value='';
+  return;
+ }
  const reader=new FileReader();
  reader.onload=()=>{
   const dataUrl=String(reader.result||'');
-  if(!dataUrl.startsWith('data:image/')){status.textContent='The selected file could not be displayed. Try another photo.';return;}
-  selectedPhotoFile=file;selectedPhotoDataUrl=dataUrl;
+  if(!dataUrl.startsWith('data:image/')){
+   setPhotoStatus('The selected image could not be previewed. Please try another photo.');
+   return;
+  }
+  selectedPhotoFile=file;
+  selectedPhotoDataUrl=dataUrl;
+  removePhotoRequested=false;
   updateProfilePhotoPreview(dataUrl);
   document.getElementById('photoAdjustments').hidden=false;
   document.getElementById('myProfilePreview').hidden=true;
-  status.textContent='Photo selected successfully.';
+  setPhotoStatus('Photo selected. Choose “Save my profile to Rate Me” to upload it to your account.');
  };
- reader.onerror=()=>{selectedPhotoFile=null;selectedPhotoDataUrl='';status.textContent='The photo could not be read. Please choose it again.';};
+ reader.onerror=()=>{
+  selectedPhotoFile=null;
+  selectedPhotoDataUrl='';
+  setPhotoStatus('The photo could not be read. Please choose it again.');
+ };
  reader.readAsDataURL(file);
 });
+
 document.getElementById('removePhoto').addEventListener('click',()=>{
- selectedPhotoFile=null;selectedPhotoDataUrl='';photoPicker.value='';
+ selectedPhotoFile=null;
+ selectedPhotoDataUrl='';
+ removePhotoRequested=true;
+ photoPicker.value='';
  document.getElementById('photoAdjustments').hidden=true;
- updateProfilePhotoPreview('');
  document.getElementById('myProfilePreview').hidden=true;
- document.getElementById('photoStatus').textContent='A profile photo is required. No photo selected.';
+ updateProfilePhotoPreview('');
+ setPhotoStatus('Photo removal is pending. Save your profile to confirm the change.');
 });
+
 document.getElementById('previewProfile').addEventListener('click',()=>{
  const fullName=document.getElementById('displayName').value.trim();
- const name=fullName.split(/\\s+/)[0]||'';
  const permission=document.getElementById('photoPermission').value;
- const status=document.getElementById('photoStatus');
- if(!selectedPhotoFile||!selectedPhotoDataUrl){
-  status.textContent='Choose a profile photo before previewing your profile.';
-  document.getElementById('openPhotoPicker').focus();return;
+ if(!fullName){
+  document.getElementById('profileSaveStatus').textContent='Please enter the name you want on your profile.';
+  return;
  }
- if(!['own','permission'].includes(permission)){
-  status.textContent='Please confirm this is your photo or that you have permission to use it.';
-  document.getElementById('photoPermission').focus();return;
+ if(selectedPhotoFile&&!['own','permission'].includes(permission)){
+  setPhotoStatus('Please confirm this is your photo or that you have permission to use it.');
+  document.getElementById('photoPermission').focus();
+  return;
  }
- if(!name){document.getElementById('profileSaveStatus').textContent='Please enter the name you want on your profile.';return;}
  const pronouns=document.getElementById('pronouns').value;
- document.getElementById('myProfileName').textContent=name;
+ document.getElementById('myProfileName').textContent=fullName;
  document.getElementById('myProfilePronouns').textContent=pronouns?'Pronouns: '+pronouns:'Pronouns not displayed';
- updateProfilePhotoPreview(selectedPhotoDataUrl);
+ updateProfilePhotoPreview(selectedPhotoFile?selectedPhotoDataUrl:(removePhotoRequested?'':existingAvatarUrl));
  document.getElementById('myProfilePreview').hidden=false;
  document.getElementById('profileSaveStatus').textContent='Preview ready. It is not public yet.';
 });
+
 document.getElementById('photoPermission').addEventListener('change',()=>{
  const choice=document.getElementById('photoPermission').value;
  if(choice==='none'){
-  selectedPhotoFile=null;selectedPhotoDataUrl='';document.getElementById('photoAdjustments').hidden=true;
-  document.getElementById('myPhoto').value='';
+  selectedPhotoFile=null;
+  selectedPhotoDataUrl='';
+  removePhotoRequested=true;
+  document.getElementById('photoAdjustments').hidden=true;
+  photoPicker.value='';
   updateProfilePhotoPreview('');
-  document.getElementById('photoStatus').textContent='No photo selected. You can add one later.';
+  document.getElementById('myProfilePreview').hidden=true;
+  setPhotoStatus('No photo selected. Save your profile to remove any currently saved photo.');
  }
 });
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
 
-// Rate Me account foundation: Supabase Auth + the existing profiles schema.
+// Rate Me account foundation: email auth + persistent profiles and profile photos.
 (function(){
  const status=document.getElementById('accountStatus');
  const signUp=document.getElementById('signUpButton');
@@ -547,130 +585,276 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
  const signOut=document.getElementById('signOutButton');
  const saveProfile=document.getElementById('saveAccountProfile');
  const saveStatus=document.getElementById('profileSaveStatus');
+ const emailInput=document.getElementById('accountEmail');
+ const passwordInput=document.getElementById('accountPassword');
+
  if(!status||!signUp||!signIn||!signOut||!saveProfile)return;
+
  const SUPABASE_URL='https://ecgdbeuzkvolzegbtwrh.supabase.co';
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_y-98OgdTJ0f43DbwZTbxlg_Ctmoqjx_';
+
  if(!window.supabase||!window.supabase.createClient){
-  status.textContent='Account service did not load. Refresh this page and try again.';
+  status.hidden=false;
+  status.textContent='Account service did not load. Check your connection and refresh the page.';
   signUp.disabled=signIn.disabled=saveProfile.disabled=true;
   return;
  }
- const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+  auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}
+ });
  let currentUser=null;
- function message(el,text){if(el)el.textContent=text;}
+ let existingProfile=null;
+
+ function message(el,text){
+  if(el)el.textContent=text;
+ }
+ function setBusy(button,busy,label){
+  if(!button)return;
+  button.disabled=busy;
+  if(busy)button.dataset.originalLabel=button.textContent;
+  else if(button.dataset.originalLabel){
+   button.textContent=button.dataset.originalLabel;
+   delete button.dataset.originalLabel;
+  }
+ }
  function credentials(){
-  const email=document.getElementById('accountEmail').value.trim();
-  const password=document.getElementById('accountPassword').value;
-  if(!email||!password)throw new Error('Enter your email address and password.');
-  if(password.length<8)throw new Error('Use a password with at least 8 characters.');
+  const email=emailInput.value.trim();
+  const password=passwordInput.value;
+  if(!email||!emailInput.checkValidity())throw new Error('Enter a valid email address.');
+  if(!password||password.length<8)throw new Error('Use a password with at least 8 characters.');
   return {email,password};
  }
  function setSignedIn(user){
   currentUser=user||null;
-  signUp.hidden=!!user;signIn.hidden=!!user;signOut.hidden=!user;
+  signUp.hidden=!!user;
+  signIn.hidden=!!user;
+  signOut.hidden=!user;
   document.getElementById('accountCredentials').hidden=!!user;
   document.getElementById('accountIntro').hidden=!!user;
-  status.hidden=!!user;
-  signOut.textContent='Logout';
-  document.getElementById('accountEmail').disabled=!!user;
-  document.getElementById('accountPassword').disabled=!!user;
-  message(status,user?'Signed in as '+user.email+'.':'Not signed in.');
-  message(document.getElementById('profileSaveHint'),user?'Your account is connected. Save your profile below.':'After signing in, save your name to your account profile.');
+  status.hidden=false;
+  emailInput.disabled=!!user;
+  passwordInput.disabled=!!user;
+  message(status,user?'Signed in as '+user.email+'. Your account is connected.':'Not signed in.');
+  message(document.getElementById('profileSaveHint'),user?'Your account is connected. Save your profile below.':'After signing in, save your name and optional photo to your account.');
  }
+
+ async function loadProfile(){
+  if(!currentUser)return;
+  message(saveStatus,'Loading your saved profile…');
+  const {data,error}=await client
+   .from('profiles')
+   .select('id,display_name,username,avatar_url,reputation')
+   .eq('id',currentUser.id)
+   .maybeSingle();
+
+  if(error){
+   existingProfile=null;
+   message(saveStatus,'You are signed in, but your profile could not be loaded: '+error.message);
+   return;
+  }
+  existingProfile=data||null;
+  if(data){
+   if(data.display_name)document.getElementById('displayName').value=data.display_name;
+   if(data.avatar_url){
+    existingAvatarUrl=data.avatar_url;
+    removePhotoRequested=false;
+    updateProfilePhotoPreview(existingAvatarUrl);
+    document.getElementById('myProfileName').textContent=data.display_name||'Member';
+    document.getElementById('myProfilePronouns').textContent='';
+    document.getElementById('myProfilePreview').hidden=false;
+    setPhotoStatus('Your saved profile photo is loaded. Choose another photo to replace it.');
+   }else{
+    existingAvatarUrl='';
+    updateProfilePhotoPreview('');
+    document.getElementById('myProfilePreview').hidden=true;
+    setPhotoStatus('No profile photo saved. You can add one now or continue without a photo.');
+   }
+   message(saveStatus,'Your saved profile is loaded. You can update your name or photo.');
+  }else{
+   existingAvatarUrl='';
+   updateProfilePhotoPreview('');
+   document.getElementById('myProfilePreview').hidden=true;
+   setPhotoStatus('No profile photo saved yet. You can add one now or continue without a photo.');
+   message(saveStatus,'You are signed in. Save your name below to create your Rate Me profile.');
+  }
+ }
+
  signUp.addEventListener('click',async()=>{
   try{
    const {email,password}=credentials();
-   signUp.disabled=true;message(status,'Creating your account…');
-   const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://rate-me-3b5t.onrender.com/'}});
+   setBusy(signUp,true);
+   message(status,'Creating your account…');
+   const requestedName=document.getElementById('displayName').value.trim();
+   const {data,error}=await client.auth.signUp({
+    email,
+    password,
+    options:{
+     data:{display_name:requestedName||'New member'},
+     emailRedirectTo:window.location.origin+'/'
+    }
+   });
    if(error)throw error;
    if(data.session){
     setSignedIn(data.user);
-    message(status,'Account created and signed in. Now save your profile below.');
+    await loadProfile();
+    message(status,'Account created and signed in. Your email is '+data.user.email+'.');
    }else{
-    message(status,'Account request received. Check your email for the confirmation link, then return here and sign in.');
+    message(status,'Account request received. Check your email and confirm your address. Then return to this site and sign in.');
    }
-  }catch(e){message(status,e.message||'Could not create account.');}
-  finally{signUp.disabled=false;}
+  }catch(e){
+   message(status,e.message||'Could not create your account. Please try again.');
+  }finally{
+   setBusy(signUp,false);
+  }
  });
+
  signIn.addEventListener('click',async()=>{
   try{
    const {email,password}=credentials();
-   signIn.disabled=true;message(status,'Signing in…');
+   setBusy(signIn,true);
+   message(status,'Signing in…');
    const {data,error}=await client.auth.signInWithPassword({email,password});
    if(error)throw error;
    setSignedIn(data.user);
    await loadProfile();
-  }catch(e){message(status,e.message||'Could not sign in.');}
-  finally{signIn.disabled=false;}
+   message(status,'Signed in as '+data.user.email+'.');
+  }catch(e){
+   message(status,e.message||'Could not sign in. Check your email and password.');
+  }finally{
+   setBusy(signIn,false);
+  }
  });
+
  signOut.addEventListener('click',async()=>{
-  signOut.disabled=true;
-  const {error}=await client.auth.signOut();
-  if(error)message(status,error.message);else{setSignedIn(null);message(saveStatus,'Signed out. Your saved profile remains in the database.');}
-  signOut.disabled=false;
+  try{
+   setBusy(signOut,true);
+   const {error}=await client.auth.signOut();
+   if(error)throw error;
+   existingProfile=null;
+   existingAvatarUrl='';
+   selectedPhotoFile=null;
+   selectedPhotoDataUrl='';
+   removePhotoRequested=false;
+   photoPicker.value='';
+   updateProfilePhotoPreview('');
+   document.getElementById('photoAdjustments').hidden=true;
+   document.getElementById('myProfilePreview').hidden=true;
+   setSignedIn(null);
+   message(saveStatus,'You are signed out. Your saved profile remains in your account.');
+   setPhotoStatus('Sign in to manage your profile photo.');
+  }catch(e){
+   message(status,'Could not sign out: '+(e.message||'Please try again.'));
+  }finally{
+   setBusy(signOut,false);
+  }
  });
- async function loadProfile(){
-  if(!currentUser)return;
-  const {data,error}=await client.from('profiles').select('display_name,username,avatar_url,reputation').eq('id',currentUser.id).maybeSingle();
-  if(error){message(saveStatus,'Signed in, but profile could not be loaded: '+error.message);return;}
-  if(data){
-   if(data.display_name)document.getElementById('displayName').value=data.display_name;
-   if(data.display_name){document.getElementById('myProfileName').textContent=data.display_name;document.getElementById('myProfilePreview').hidden=false;}
-   message(saveStatus,'Your saved Rate Me profile is loaded. Reputation starts at '+data.reputation+'.');
-  }else{
-   message(saveStatus,'You are signed in. Save your name below to create your Rate Me profile.');
-  }
- }
+
  saveProfile.addEventListener('click',async()=>{
-  if(!currentUser){message(saveStatus,'Please create an account or sign in first.');return;}
-  const display_name=document.getElementById('displayName').value.trim().split(/\s+/)[0];
-  if(!display_name||display_name.length>60){message(saveStatus,'Enter a name between 1 and 60 characters.');return;}
-  const photoPermission=document.getElementById('photoPermission').value;
-  if(!selectedPhotoFile||!selectedPhotoDataUrl){
-   message(saveStatus,'Choose a profile photo before saving your profile.');
-   document.getElementById('photoStatus').textContent='A profile photo is required.';
-   document.getElementById('openPhotoPicker').focus();return;
+  if(!currentUser){
+   message(saveStatus,'Please create an account or sign in first.');
+   document.getElementById('accountEmail').focus();
+   return;
   }
-  if(!['own','permission'].includes(photoPermission)){
-   message(saveStatus,'Please confirm that this is your photo or that you have permission to use it.');return;
+  const display_name=document.getElementById('displayName').value.trim();
+  if(!display_name||display_name.length>60){
+   message(saveStatus,'Enter a display name between 1 and 60 characters.');
+   document.getElementById('displayName').focus();
+   return;
   }
-  saveProfile.disabled=true;message(saveStatus,'Saving your profile…');
-  const {data:existing,error:readError}=await client.from('profiles').select('id').eq('id',currentUser.id).maybeSingle();
-  if(readError){message(saveStatus,'Could not check your profile: '+readError.message);saveProfile.disabled=false;return;}
-  let avatar_url=null;
-  if(selectedPhotoFile){
-   const extension=(selectedPhotoFile.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
-   const contentType=selectedPhotoFile.type||'image/jpeg';
-   const path=currentUser.id+'/'+Date.now()+'.'+extension;
-   const upload=await client.storage.from('avatars').upload(path,selectedPhotoFile,{upsert:true,contentType});
-   if(upload.error){message(saveStatus,'Your name was not saved with the photo. Photo storage is not ready yet: '+upload.error.message);saveProfile.disabled=false;return;}
-   avatar_url=client.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+  if(selectedPhotoFile&&!['own','permission'].includes(document.getElementById('photoPermission').value)){
+   message(saveStatus,'Please confirm you own this photo or have permission to use it.');
+   document.getElementById('photoPermission').focus();
+   return;
   }
-  const profileValues=avatar_url?{display_name,avatar_url}:{display_name};
-  let result;
-  if(existing){
-   result=await client.from('profiles').update(profileValues).eq('id',currentUser.id).select('id').single();
-  }else{
-   result=await client.from('profiles').insert({id:currentUser.id,display_name,reputation:50,...(avatar_url?{avatar_url}:{})}).select('id').single();
-  }
-  if(result.error)message(saveStatus,'Profile was not saved: '+result.error.message);
-  else{
-   document.getElementById('myProfileName').textContent=display_name.split(/\s+/)[0];
+
+  setBusy(saveProfile,true);
+  message(saveStatus,'Saving your profile…');
+  let uploadedPath=null;
+  try{
+   let avatar_url=existingAvatarUrl||null;
+
+   if(selectedPhotoFile){
+    const bucketCheck=await client.storage.getBucket('avatars');
+    if(bucketCheck.error){
+     if(/not found|does not exist|missing/i.test(bucketCheck.error.message||'')){
+      throw new Error('Photo storage is not set up yet. In Supabase SQL Editor, run the project file supabase/setup_avatar_storage.sql, then try again.');
+     }
+     throw new Error('Could not access photo storage: '+bucketCheck.error.message);
+    }
+
+    const extension=(selectedPhotoFile.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+    const filePath=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,9)+'.'+extension;
+    const upload=await client.storage.from('avatars').upload(filePath,selectedPhotoFile,{
+     cacheControl:'3600',
+     upsert:false,
+     contentType:selectedPhotoFile.type
+    });
+    if(upload.error){
+     const detail=upload.error.message||'Unknown storage error';
+     if(/row-level security|permission|not authorized|policy/i.test(detail)){
+      throw new Error('Supabase blocked the photo upload. Run supabase/setup_avatar_storage.sql in this project’s SQL Editor to create the bucket and upload permissions. Details: '+detail);
+     }
+     throw new Error('Photo upload failed: '+detail);
+    }
+    uploadedPath=filePath;
+    avatar_url=client.storage.from('avatars').getPublicUrl(filePath).data.publicUrl;
+   }else if(removePhotoRequested){
+    avatar_url=null;
+   }
+
+   const values={display_name};
+   if(selectedPhotoFile||removePhotoRequested)values.avatar_url=avatar_url;
+   if(!existingProfile)values.reputation=50;
+
+   let result;
+   if(existingProfile){
+    result=await client.from('profiles').update(values).eq('id',currentUser.id).select('id,display_name,avatar_url,reputation').single();
+   }else{
+    result=await client.from('profiles').insert({id:currentUser.id,...values}).select('id,display_name,avatar_url,reputation').single();
+   }
+   if(result.error)throw new Error('Profile save failed: '+result.error.message);
+
+   existingProfile=result.data||{id:currentUser.id,...values};
+   existingAvatarUrl=existingProfile.avatar_url||'';
+   selectedPhotoFile=null;
+   selectedPhotoDataUrl='';
+   removePhotoRequested=false;
+   photoPicker.value='';
+   document.getElementById('photoAdjustments').hidden=true;
+   document.getElementById('myProfileName').textContent=existingProfile.display_name||display_name;
+   document.getElementById('myProfilePronouns').textContent='';
+   updateProfilePhotoPreview(existingAvatarUrl);
    document.getElementById('myProfilePreview').hidden=false;
-   if(avatar_url){updateProfilePhotoPreview(avatar_url);}
+   setPhotoStatus(existingAvatarUrl?'Profile photo uploaded and saved to your account.':'Profile saved. No profile photo is currently set.');
    message(saveStatus,'Your Rate Me profile is saved to your account.');
+  }catch(e){
+   if(uploadedPath){
+    try{await client.storage.from('avatars').remove([uploadedPath]);}catch(cleanupError){}
+   }
+   message(saveStatus,e.message||'Could not save your profile. Please try again.');
+  }finally{
+   setBusy(saveProfile,false);
   }
-  saveProfile.disabled=false;
+ });
+
+ client.auth.onAuthStateChange((event,session)=>{
+  setSignedIn(session?.user||null);
+  if(session?.user){
+   setTimeout(()=>loadProfile(),0);
+  }
  });
  async function init(){
-  const {data:{session}}=await client.auth.getSession();
-  setSignedIn(session?.user||null);
-  if(session?.user)await loadProfile();
+  try{
+   const {data,error}=await client.auth.getSession();
+   if(error)throw error;
+   setSignedIn(data.session?.user||null);
+   if(data.session?.user)await loadProfile();
+  }catch(e){
+   setSignedIn(null);
+   message(status,'Could not restore your login session: '+(e.message||'Refresh and sign in again.'));
+  }
  }
- client.auth.onAuthStateChange((_event,session)=>{
-  setSignedIn(session?.user||null);
-  if(session?.user)setTimeout(loadProfile,0);
- });
  init();
 })();
 
