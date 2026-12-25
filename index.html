@@ -130,7 +130,7 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
  
  <div class="kudos-box" id="accountPanel" style="margin:14px 0">
   <h3 style="margin:0 0 8px">Your Rate Me account</h3>
-  <p class="profile-note">Create an account or sign in. Use an email you can access; Supabase may ask you to confirm it.</p>
+  <p class="profile-note" id="accountIntro">Create an account or sign in. Use an email you can access; Supabase may ask you to confirm it.</p>
   <div class="profile-editor" id="accountCredentials">
    <label for="accountEmail">Email address</label>
    <input id="accountEmail" type="email" autocomplete="email" placeholder="you@example.com">
@@ -580,6 +580,8 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
   currentUser=user||null;
   signUp.hidden=!!user;signIn.hidden=!!user;signOut.hidden=!user;
   document.getElementById('accountCredentials').hidden=!!user;
+  document.getElementById('accountIntro').hidden=!!user;
+  status.hidden=!!user;
   signOut.textContent='Logout';
   document.getElementById('accountEmail').disabled=!!user;
   document.getElementById('accountPassword').disabled=!!user;
