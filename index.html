@@ -121,6 +121,25 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
  <div class="eyebrow">Make your own profile</div>
  <h2 style="margin:5px 0 8px">Create Kenny's profile</h2>
  <p class="meter-note" style="margin-top:0">Use the name you want people to know you by. It does not need to be unique. Pronouns are optional.</p>
+ 
+ <div class="kudos-box" id="accountPanel" style="margin:14px 0">
+  <h3 style="margin:0 0 8px">Your Rate Me account</h3>
+  <p class="profile-note">Create an account or sign in. Use an email you can access; Supabase may ask you to confirm it.</p>
+  <div class="profile-editor">
+   <label for="accountEmail">Email address</label>
+   <input id="accountEmail" type="email" autocomplete="email" placeholder="you@example.com">
+   <label for="accountPassword">Password</label>
+   <input id="accountPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+   <div class="actions">
+    <button class="action compliment" id="signUpButton" type="button">Create account</button>
+    <button class="action wallet-action" id="signInButton" type="button">Sign in</button>
+   </div>
+   <button class="action insult" id="signOutButton" type="button" hidden>Sign out</button>
+   <p class="profile-note" id="accountStatus" role="status" aria-live="polite">Not signed in.</p>
+  </div>
+ </div>
+ <div class="profile-note" id="profileSaveHint">After signing in, save your name to your account profile.</div>
+
  <div class="profile-editor">
   <label for="displayName">Your name</label><input id="displayName" value="Kenny Cano" autocomplete="name">
   <label for="pronouns">Pronouns · optional</label>
@@ -128,6 +147,8 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
   <label for="myPhoto">Profile photo · optional</label><input id="myPhoto" type="file" accept="image/*" capture="user">
   <div class="profile-note">You can take or choose a photo for your profile. This preview stays on this device. Rate Me will not scan your face or compare it against other people's photos.</div>
   <button class="action compliment" id="previewProfile" type="button">Preview my profile</button>
+  <button class="action wallet-action" id="saveAccountProfile" type="button">Save my profile to Rate Me</button>
+  <p class="profile-note" id="profileSaveStatus" role="status" aria-live="polite">Your preview is local until you sign in and save it.</p>
   <div id="myProfilePreview" hidden class="kudos-box"><b id="myProfileName">Kenny Cano</b><p id="myProfilePronouns" class="profile-note"></p><p class="profile-note">Your profile preview · not published</p></div>
  </div>
 </section>
@@ -228,6 +249,8 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 <div class="notice"><b>Prototype notice:</b> This is a visual demo using sample data stored only in this page. It has no accounts, backend, identity verification, real moderation, payments, or live user ratings. Serious safety reports must remain separate from insults and must never require payment.</div>
 </main><footer>Rate Me · Built around real interactions, accountability, respect, and community feedback.</footer>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* Multi-page layout: separate windows, shared navigation. */
 (function(){
@@ -424,4 +447,117 @@ document.getElementById('myPhoto').addEventListener('change',event=>{
  reader.readAsDataURL(file);
 });
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+
+// Rate Me account foundation: Supabase Auth + the existing profiles schema.
+(function(){
+ const status=document.getElementById('accountStatus');
+ const signUp=document.getElementById('signUpButton');
+ const signIn=document.getElementById('signInButton');
+ const signOut=document.getElementById('signOutButton');
+ const saveProfile=document.getElementById('saveAccountProfile');
+ const saveStatus=document.getElementById('profileSaveStatus');
+ if(!status||!signUp||!signIn||!signOut||!saveProfile)return;
+ const SUPABASE_URL='https://ecgdbeuzkvolzegbtwrh.supabase.co';
+ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_y-98OgdTJ0f43DbwZTbxlg_Ctmoqjx_';
+ if(!window.supabase||!window.supabase.createClient){
+  status.textContent='Account service did not load. Refresh this page and try again.';
+  signUp.disabled=signIn.disabled=saveProfile.disabled=true;
+  return;
+ }
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ let currentUser=null;
+ function message(el,text){if(el)el.textContent=text;}
+ function credentials(){
+  const email=document.getElementById('accountEmail').value.trim();
+  const password=document.getElementById('accountPassword').value;
+  if(!email||!password)throw new Error('Enter your email address and password.');
+  if(password.length<8)throw new Error('Use a password with at least 8 characters.');
+  return {email,password};
+ }
+ function setSignedIn(user){
+  currentUser=user||null;
+  signUp.hidden=!!user;signIn.hidden=!!user;signOut.hidden=!user;
+  document.getElementById('accountEmail').disabled=!!user;
+  document.getElementById('accountPassword').disabled=!!user;
+  message(status,user?'Signed in as '+user.email+'.':'Not signed in.');
+  message(document.getElementById('profileSaveHint'),user?'Your account is connected. Save your profile below.':'After signing in, save your name to your account profile.');
+ }
+ signUp.addEventListener('click',async()=>{
+  try{
+   const {email,password}=credentials();
+   signUp.disabled=true;message(status,'Creating your account…');
+   const {data,error}=await client.auth.signUp({email,password});
+   if(error)throw error;
+   if(data.session){
+    setSignedIn(data.user);
+    message(status,'Account created and signed in. Now save your profile below.');
+   }else{
+    message(status,'Account request received. Check your email for the confirmation link, then return here and sign in.');
+   }
+  }catch(e){message(status,e.message||'Could not create account.');}
+  finally{signUp.disabled=false;}
+ });
+ signIn.addEventListener('click',async()=>{
+  try{
+   const {email,password}=credentials();
+   signIn.disabled=true;message(status,'Signing in…');
+   const {data,error}=await client.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   setSignedIn(data.user);
+   await loadProfile();
+  }catch(e){message(status,e.message||'Could not sign in.');}
+  finally{signIn.disabled=false;}
+ });
+ signOut.addEventListener('click',async()=>{
+  signOut.disabled=true;
+  const {error}=await client.auth.signOut();
+  if(error)message(status,error.message);else{setSignedIn(null);message(saveStatus,'Signed out. Your saved profile remains in the database.');}
+  signOut.disabled=false;
+ });
+ async function loadProfile(){
+  if(!currentUser)return;
+  const {data,error}=await client.from('profiles').select('display_name,username,avatar_url,reputation').eq('id',currentUser.id).maybeSingle();
+  if(error){message(saveStatus,'Signed in, but profile could not be loaded: '+error.message);return;}
+  if(data){
+   if(data.display_name)document.getElementById('displayName').value=data.display_name;
+   if(data.display_name){document.getElementById('myProfileName').textContent=data.display_name;document.getElementById('myProfilePreview').hidden=false;}
+   message(saveStatus,'Your saved Rate Me profile is loaded. Reputation starts at '+data.reputation+'.');
+  }else{
+   message(saveStatus,'You are signed in. Save your name below to create your Rate Me profile.');
+  }
+ }
+ saveProfile.addEventListener('click',async()=>{
+  if(!currentUser){message(saveStatus,'Please create an account or sign in first.');return;}
+  const display_name=document.getElementById('displayName').value.trim();
+  if(!display_name||display_name.length>60){message(saveStatus,'Enter a name between 1 and 60 characters.');return;}
+  saveProfile.disabled=true;message(saveStatus,'Saving your profile…');
+  const {data:existing,error:readError}=await client.from('profiles').select('id').eq('id',currentUser.id).maybeSingle();
+  if(readError){message(saveStatus,'Could not check your profile: '+readError.message);saveProfile.disabled=false;return;}
+  let result;
+  if(existing){
+   result=await client.from('profiles').update({display_name}).eq('id',currentUser.id).select('id').single();
+  }else{
+   result=await client.from('profiles').insert({id:currentUser.id,display_name,reputation:50}).select('id').single();
+  }
+  if(result.error)message(saveStatus,'Profile was not saved: '+result.error.message);
+  else{
+   document.getElementById('myProfileName').textContent=display_name;
+   document.getElementById('myProfilePreview').hidden=false;
+   message(saveStatus,'Your Rate Me profile is saved to your account.');
+  }
+  saveProfile.disabled=false;
+ });
+ async function init(){
+  const {data:{session}}=await client.auth.getSession();
+  setSignedIn(session?.user||null);
+  if(session?.user)await loadProfile();
+ }
+ client.auth.onAuthStateChange((_event,session)=>{
+  setSignedIn(session?.user||null);
+  if(session?.user)setTimeout(loadProfile,0);
+ });
+ init();
+})();
+
 </script></body></html>
