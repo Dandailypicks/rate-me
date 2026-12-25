@@ -154,19 +154,17 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
   <p class="profile-note">Do you want to use your own picture, or a picture you have the person's permission to use?</p>
   <label for="photoPermission">Photo permission</label>
   <select id="photoPermission"><option value="">Choose one…</option><option value="own">This is my own photo</option><option value="permission">I have the person's permission</option><option value="none">No photo for now</option></select>
-  <label for="myPhoto">Choose a profile photo from your phone</label>
-  <input id="myPhoto" type="file" accept="image/*">
-  <p class="profile-note">Choose a photo from your phone's photo library. Only use a photo you own or have permission to use.</p>
-  <div id="photoStatus" class="profile-note" role="status" aria-live="polite">No photo selected.</div>
+  <label for="myPhoto">Profile photo (required)</label>
+  <button class="action wallet-action" id="openPhotoPicker" type="button">Choose photo from library</button>
+  <input id="myPhoto" type="file" accept="image/*" aria-label="Choose a profile photo" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+  <p class="profile-note">Choose a photo from your iPhone library. Use a photo you own or have permission to use.</p>
+  <div id="photoStatus" class="profile-note" role="status" aria-live="polite">A profile photo is required. No photo selected.</div>
   <div id="photoAdjustments" class="profile-editor" hidden style="margin-top:10px">
-   <p class="profile-note">Photo selected. You can change it, rotate it, or adjust the crop.</p>
+   <p class="profile-note">Photo selected. You can replace it or remove it.</p>
    <div class="actions">
     <button class="action wallet-action" id="chooseAnotherPhoto" type="button">Choose another photo</button>
-    <button class="action wallet-action" id="rotatePhotoLeft" type="button">↶ Rotate left</button>
-    <button class="action wallet-action" id="rotatePhotoRight" type="button">↷ Rotate right</button>
+    <button class="action insult" id="removePhoto" type="button">Remove photo</button>
    </div>
-   <label for="photoZoom">Zoom / crop</label><input id="photoZoom" type="range" min="1" max="2.5" step="0.05" value="1">
-   <button class="action insult" id="removePhoto" type="button">Remove selected photo</button>
   </div>
   <button class="action compliment" id="previewProfile" type="button">Preview my profile</button>
   <button class="action wallet-action" id="saveAccountProfile" type="button">Save my profile to Rate Me</button>
@@ -462,63 +460,51 @@ document.getElementById('confirmKudos').addEventListener('click',()=>{
 });
 let selectedPhotoFile=null;
 let selectedPhotoDataUrl='';
-let photoRotation=0;
-function photoTransform(){const img=document.getElementById('myProfilePhotoPreview');if(img){const zoom=Number(document.getElementById('photoZoom').value)||1;img.style.transform='rotate('+photoRotation+'deg) scale('+zoom+')';}}
-function resetPhotoAdjustments(){photoRotation=0;document.getElementById('photoZoom').value='1';photoTransform();updateProfilePhotoPreview(selectedPhotoDataUrl);}
-function adjustedPhotoBlob(){
- return new Promise((resolve,reject)=>{
-  if(!selectedPhotoDataUrl){resolve(null);return;}
-  const img=new Image();img.onload=()=>{
-   const side=640,canvas=document.createElement('canvas');canvas.width=side;canvas.height=side;
-   const ctx=canvas.getContext('2d');ctx.fillStyle='#18201b';ctx.fillRect(0,0,side,side);
-   const rad=photoRotation*Math.PI/180,cos=Math.abs(Math.cos(rad)),sin=Math.abs(Math.sin(rad));
-   const rotatedW=img.width*cos+img.height*sin,rotatedH=img.width*sin+img.height*cos;
-   const zoom=Number(document.getElementById('photoZoom').value)||1;
-   const scale=Math.max(side/rotatedW,side/rotatedH)*zoom;
-   ctx.save();ctx.translate(side/2,side/2);
-   ctx.rotate(rad);ctx.scale(scale,scale);ctx.drawImage(img,-img.width/2,-img.height/2);ctx.restore();
-   canvas.toBlob(blob=>blob?resolve(new File([blob],'profile-photo.jpg',{type:'image/jpeg'})):reject(new Error('Could not prepare the photo.')),'image/jpeg',.9);
-  };img.onerror=()=>reject(new Error('Could not read the selected photo.'));img.src=selectedPhotoDataUrl;
- });
-}
 function updateProfilePhotoPreview(src){
  const img=document.getElementById('myProfilePhotoPreview');
  if(!img)return;
  if(src){img.src=src;img.hidden=false;}else{img.removeAttribute('src');img.hidden=true;}
 }
-document.getElementById('myPhoto').addEventListener('change',event=>{
+const photoPicker=document.getElementById('myPhoto');
+function openPhotoLibrary(){photoPicker.value='';photoPicker.click();}
+document.getElementById('openPhotoPicker').addEventListener('click',openPhotoLibrary);
+document.getElementById('chooseAnotherPhoto').addEventListener('click',openPhotoLibrary);
+photoPicker.addEventListener('change',event=>{
  const file=event.target.files&&event.target.files[0];
  if(!file)return;
  const status=document.getElementById('photoStatus');
- if(!file.type.startsWith('image/')){status.textContent='Please choose an image file.';return;}
- if(file.size>5*1024*1024){status.textContent='Please choose an image smaller than 5 MB.';event.target.value='';return;}
- selectedPhotoFile=file;
+ if(!file.type.startsWith('image/')){status.textContent='Please choose an image file.';photoPicker.value='';return;}
+ if(file.size>5*1024*1024){status.textContent='Please choose an image smaller than 5 MB.';photoPicker.value='';return;}
  const reader=new FileReader();
  reader.onload=()=>{
-  selectedPhotoDataUrl=String(reader.result||'');
-  updateProfilePhotoPreview(selectedPhotoDataUrl);
-  document.getElementById('photoAdjustments').hidden=false;resetPhotoAdjustments();
-  status.textContent='Photo selected. Adjust it below, or choose another photo.';
+  const dataUrl=String(reader.result||'');
+  if(!dataUrl.startsWith('data:image/')){status.textContent='The selected file could not be displayed. Try another photo.';return;}
+  selectedPhotoFile=file;selectedPhotoDataUrl=dataUrl;
+  updateProfilePhotoPreview(dataUrl);
+  document.getElementById('photoAdjustments').hidden=false;
+  document.getElementById('myProfilePreview').hidden=true;
+  status.textContent='Photo selected successfully.';
  };
- reader.onerror=()=>{status.textContent='The photo could not be read. Try another image.';};
+ reader.onerror=()=>{selectedPhotoFile=null;selectedPhotoDataUrl='';status.textContent='The photo could not be read. Please choose it again.';};
  reader.readAsDataURL(file);
 });
-document.getElementById('rotatePhotoLeft').addEventListener('click',()=>{photoRotation=(photoRotation+270)%360;photoTransform();});
-document.getElementById('rotatePhotoRight').addEventListener('click',()=>{photoRotation=(photoRotation+90)%360;photoTransform();});
-document.getElementById('photoZoom').addEventListener('input',photoTransform);
-document.getElementById('chooseAnotherPhoto').addEventListener('click',()=>{const picker=document.getElementById('myPhoto');picker.value='';picker.click();});
 document.getElementById('removePhoto').addEventListener('click',()=>{
- selectedPhotoFile=null;selectedPhotoDataUrl='';document.getElementById('myPhoto').value='';
- document.getElementById('photoAdjustments').hidden=true;updateProfilePhotoPreview('');
- document.getElementById('photoStatus').textContent='Photo removed. You can choose another one whenever you like.';
+ selectedPhotoFile=null;selectedPhotoDataUrl='';photoPicker.value='';
+ document.getElementById('photoAdjustments').hidden=true;
+ updateProfilePhotoPreview('');
+ document.getElementById('myProfilePreview').hidden=true;
+ document.getElementById('photoStatus').textContent='A profile photo is required. No photo selected.';
 });
-
 document.getElementById('previewProfile').addEventListener('click',()=>{
  const fullName=document.getElementById('displayName').value.trim();
- const name=fullName.split(/\s+/)[0]||'';
+ const name=fullName.split(/\\s+/)[0]||'';
  const permission=document.getElementById('photoPermission').value;
  const status=document.getElementById('photoStatus');
- if(selectedPhotoDataUrl && !['own','permission'].includes(permission)){
+ if(!selectedPhotoFile||!selectedPhotoDataUrl){
+  status.textContent='Choose a profile photo before previewing your profile.';
+  document.getElementById('openPhotoPicker').focus();return;
+ }
+ if(!['own','permission'].includes(permission)){
   status.textContent='Please confirm this is your photo or that you have permission to use it.';
   document.getElementById('photoPermission').focus();return;
  }
@@ -629,7 +615,12 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
   const display_name=document.getElementById('displayName').value.trim().split(/\s+/)[0];
   if(!display_name||display_name.length>60){message(saveStatus,'Enter a name between 1 and 60 characters.');return;}
   const photoPermission=document.getElementById('photoPermission').value;
-  if(selectedPhotoFile && !['own','permission'].includes(photoPermission)){
+  if(!selectedPhotoFile||!selectedPhotoDataUrl){
+   message(saveStatus,'Choose a profile photo before saving your profile.');
+   document.getElementById('photoStatus').textContent='A profile photo is required.';
+   document.getElementById('openPhotoPicker').focus();return;
+  }
+  if(!['own','permission'].includes(photoPermission)){
    message(saveStatus,'Please confirm that this is your photo or that you have permission to use it.');return;
   }
   saveProfile.disabled=true;message(saveStatus,'Saving your profile…');
@@ -637,10 +628,10 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
   if(readError){message(saveStatus,'Could not check your profile: '+readError.message);saveProfile.disabled=false;return;}
   let avatar_url=null;
   if(selectedPhotoFile){
-   let photoToUpload;
-   try{photoToUpload=await adjustedPhotoBlob();}catch(e){message(saveStatus,e.message||'Could not prepare your photo.');saveProfile.disabled=false;return;}
-   const path=currentUser.id+'/'+Date.now()+'.jpg';
-   const upload=await client.storage.from('avatars').upload(path,photoToUpload||selectedPhotoFile,{upsert:true,contentType:'image/jpeg'});
+   const extension=(selectedPhotoFile.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+   const contentType=selectedPhotoFile.type||'image/jpeg';
+   const path=currentUser.id+'/'+Date.now()+'.'+extension;
+   const upload=await client.storage.from('avatars').upload(path,selectedPhotoFile,{upsert:true,contentType});
    if(upload.error){message(saveStatus,'Your name was not saved with the photo. Photo storage is not ready yet: '+upload.error.message);saveProfile.disabled=false;return;}
    avatar_url=client.storage.from('avatars').getPublicUrl(path).data.publicUrl;
   }
