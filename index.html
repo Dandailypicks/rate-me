@@ -1099,6 +1099,12 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
 
  function setSignedIn(user){
   currentUser=user||null;
+  if(!user){
+   stopFaceCamera();
+   if(faceEnrollConsent)faceEnrollConsent.checked=false;
+   if(faceScanConsent)faceScanConsent.checked=false;
+   if(faceAdult)faceAdult.checked=false;
+  }
   updateFaceControls();
   signUp.hidden=!!user;
   signIn.hidden=!!user;
