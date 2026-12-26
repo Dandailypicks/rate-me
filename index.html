@@ -69,9 +69,50 @@ main{padding:28px 0 60px}.eyebrow{color:var(--green);font-size:.75rem;font-weigh
 .rate-profile-preview p{margin:0;text-align:center}
 .kudos-confirm{width:100%;background:linear-gradient(110deg,#c8e7bd,#f3d58c);color:#171a15;border:0}
 @media(max-width:600px){.profile-gallery{grid-template-columns:1fr}}
-.page-nav{display:flex;gap:8px;overflow-x:auto;padding:14px 0 16px;border-bottom:1px solid var(--line);scrollbar-width:thin}.page-tab{flex:0 0 auto;border:1px solid #455248;border-radius:999px;padding:10px 14px;background:#18201b;color:#dce8df;font:700 .82rem inherit;cursor:pointer}.page-tab[aria-current="page"]{background:linear-gradient(110deg,#d6f0dc,#e8d49c);color:#182018;border-color:#e8d49c}.app-page{padding-top:8px}.app-page[hidden]{display:none!important}.app-page>.section:first-child{margin-top:8px}.profile-editor input{min-width:0}.profile .profile-editor{max-width:300px;margin-left:auto!important;margin-right:auto!important}.page-tab:focus-visible{outline:3px solid var(--gold);outline-offset:3px}@media(max-width:600px){.page-nav{margin:0 -8px;padding-left:8px;padding-right:8px}.page-tab{padding:9px 12px;font-size:.78rem}}</style></head>
+.page-nav{display:flex;gap:8px;overflow-x:auto;padding:14px 0 16px;border-bottom:1px solid var(--line);scrollbar-width:thin}.page-tab{flex:0 0 auto;border:1px solid #455248;border-radius:999px;padding:10px 14px;background:#18201b;color:#dce8df;font:700 .82rem inherit;cursor:pointer}.page-tab[aria-current="page"]{background:linear-gradient(110deg,#d6f0dc,#e8d49c);color:#182018;border-color:#e8d49c}.app-page{padding-top:8px}.app-page[hidden]{display:none!important}.app-page>.section:first-child{margin-top:8px}.profile-editor input{min-width:0}.profile .profile-editor{max-width:300px;margin-left:auto!important;margin-right:auto!important}.page-tab:focus-visible{outline:3px solid var(--gold);outline-offset:3px}@media(max-width:600px){.page-nav{margin:0 -8px;padding-left:8px;padding-right:8px}.page-tab{padding:9px 12px;font-size:.78rem}}
+/* RATE ME visual refresh — unified across every section and screen */
+:root{--bg:#080a09;--panel:#111512;--panel2:#191f1b;--line:#29332c;--text:#f7faf7;--muted:#a5b0a8;--green:#20d66e;--red:#ff454b;--gold:#e7c77b}
+body{background:radial-gradient(ellipse at 50% -12%,#163b25 0,transparent 40%),radial-gradient(ellipse at 100% 38%,#260e12 0,transparent 34%),var(--bg);letter-spacing:.005em}
+.wrap{width:min(100% - 34px,1040px)}
+.top{display:flex;justify-content:center;align-items:center;padding:22px 0 20px;border-bottom:1px solid #26332a}
+.brand{display:flex;justify-content:center;align-items:center;width:100%;gap:0}
+.brand img{display:block;width:clamp(68px,10vw,88px);height:auto;filter:drop-shadow(0 10px 22px #0009);transition:transform .2s ease}
+.brand img:hover{transform:translateY(-2px) scale(1.025)}
+main{padding-top:30px}
+.eyebrow{letter-spacing:.19em;font-size:.7rem}
+.card,.member-card{background:linear-gradient(145deg,#171e19 0%,#101411 75%);border:1px solid #2e3b32;border-radius:22px;box-shadow:0 18px 48px #0006,inset 0 1px #ffffff08}
+.card{padding:clamp(18px,3vw,26px)}
+.plain{background:transparent}
+.section h2{font-size:1.08rem;letter-spacing:-.015em}
+.profile h1{letter-spacing:-.04em;font-size:1.8rem}
+.avatar{background:linear-gradient(145deg,#1f9c53,#122d1d);border:3px solid #35df7e;box-shadow:0 0 0 7px #20d66e12,0 12px 28px #0007}
+.score{font-size:clamp(3.25rem,8vw,4.2rem);letter-spacing:-.075em}
+.vertical-meter,.meter{background:#252e28}
+.vertical-meter .fill,.fill{background:linear-gradient(90deg,#f0444b 0%,#e8b84e 48%,#20d66e 100%)}
+.trait,.wallet-tile,.invite-card{background:linear-gradient(145deg,#1b241e,#131915);border:1px solid #2d3b31;border-radius:16px}
+.tag{background:#14291c;border-color:#28653e;color:#baf5cd}
+.tag.neutral{background:#202522;border-color:#414b44;color:#e1e8e2}
+.action{border-radius:13px;min-height:48px;box-shadow:0 7px 18px #0003}
+.compliment{background:#f8fff9;color:#08783a;border-color:#20d66e}
+.insult{background:#080808;color:#ff6267;border-color:#ff454b}
+.wallet-action{background:#f8fff9;color:#08783a;border-color:#20d66e}
+.page-nav{gap:9px;padding:16px 0;border-bottom-color:#28342c}
+.page-tab{border:1px solid #344238;background:#151c17;color:#dce9df;border-radius:12px;padding:10px 15px;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.page-tab:hover{border-color:#20d66e;transform:translateY(-1px)}
+.page-tab[aria-current="page"]{background:linear-gradient(110deg,#20d66e,#a8f0bf);color:#06150b;border-color:#20d66e;box-shadow:0 5px 18px #20d66e20}
+.profile-editor input,.profile-editor select,.trophy-form input:not([type=file]){background:#090d0a;border:1px solid #344238;border-radius:12px;min-height:46px}
+.profile-editor input:focus,.profile-editor select:focus,.trophy-form input:focus{outline:2px solid #20d66e;outline-offset:2px}
+.kudos-box{background:linear-gradient(145deg,#1b281e,#101511);border-color:#38523d;border-radius:18px}
+.trophy-preview{border-color:#4d6d51}
+.member-card{min-height:240px}
+footer{border-top-color:#29352d}
+.notice{border-color:#725d32;background:#211c12}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+@media(max-width:680px){.wrap{width:min(100% - 26px,1040px)}.top{padding:18px 0}.brand img{width:72px}main{padding-top:24px}.card{border-radius:18px}.hero{gap:16px}}
+
+</style></head>
 <body><div class="wrap">
-<header class="top"><div class="brand"><img src="icon.svg?v=2" alt=""><span>RATE ME</span></div><small>Reputation • Accountability • Respect</small></header>
+<header class="top"><div class="brand" aria-label="Rate Me"><img src="icon.svg?v=3" alt="Rate Me logo"></div></header>
 <main>
 <div class="eyebrow">Your reputation snapshot</div>
 <div class="hero section">
