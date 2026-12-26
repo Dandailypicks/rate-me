@@ -1,10 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Rate Me">
-<defs><linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#35e57c"/><stop offset="1" stop-color="#ff454b"/></linearGradient></defs>
-<rect x="12" y="12" width="488" height="488" rx="104" fill="#080b09" stroke="url(#edge)" stroke-width="12"/>
-<rect x="68" y="68" width="376" height="188" rx="24" fill="#fff"/>
-<rect x="68" y="256" width="376" height="188" rx="24" fill="#050505"/>
-<path d="M68 256h376" stroke="#20d66e" stroke-width="5"/>
-<text x="256" y="199" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="94" font-weight="900" letter-spacing="-5" fill="#20c76a" stroke="#101510" stroke-width="4" paint-order="stroke">RATE</text>
-<text x="256" y="385" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="110" font-weight="900" letter-spacing="-4" fill="#f04444" stroke="#fff" stroke-width="4" paint-order="stroke">ME</text>
-<path d="M91 91h18M403 421h18" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+  <rect width="512" height="512" fill="#fff"/>
+  <rect y="256" width="512" height="256" fill="#050505"/>
+  <text x="256" y="202" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="112" font-weight="900" letter-spacing="-5" fill="#20c76a">RATE</text>
+  <text x="256" y="430" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="132" font-weight="900" letter-spacing="-5" fill="#f04444">ME</text>
 </svg>
