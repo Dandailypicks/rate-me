@@ -109,6 +109,21 @@ footer{border-top-color:#29352d}
 .notice{border-color:#725d32;background:#211c12}
 button:disabled{opacity:.55;cursor:not-allowed;transform:none}
 @media(max-width:680px){.wrap{width:min(100% - 26px,1040px)}.top{padding:18px 0}.brand img{width:72px}main{padding-top:24px}.card{border-radius:18px}.hero{gap:16px}}
+.profile-actions{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;margin-top:20px;padding-top:17px;border-top:1px solid #29372e}
+.profile-actions .action{min-width:0;padding:11px 7px;font-size:.84rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;white-space:normal}
+.profile-actions .action small{font-size:.7rem;opacity:.8;font-weight:700}
+.kudos-profile{background:linear-gradient(145deg,#1b8e4c,#0e512c);border:1px solid #38e27e;color:#fff}
+.profile-action-status{min-height:1.2em;margin:7px 0 0;text-align:center}
+.kudos-attribute-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.kudos-attribute-grid label{display:flex;align-items:center;gap:8px;padding:11px;border:1px solid #344238;border-radius:12px;background:#111812;font-weight:700;font-size:.9rem}
+.kudos-attribute-grid input{accent-color:#20d66e;width:18px;height:18px;flex:0 0 auto}
+.custom-kudos-divider{height:1px;background:#344238;margin:20px 0}
+.kudos-custom{width:100%;background:#111;color:#ff666b;border:1px solid #ff454b}
+#customKudosMessage{width:100%;min-height:90px;padding:12px;border:1px solid #344238;border-radius:12px;background:#090d0a;color:var(--text);font:inherit;resize:vertical}
+#customKudosTitle{width:100%;padding:12px;border:1px solid #344238;border-radius:12px;background:#090d0a;color:var(--text);font:inherit}
+#sendKudosSection .price-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #29372e}
+@media(max-width:420px){.profile-actions{gap:6px}.profile-actions .action{font-size:.75rem;padding:10px 4px}.kudos-attribute-grid{grid-template-columns:1fr 1fr}.kudos-attribute-grid label{font-size:.82rem;padding:9px 7px}}
+
 
 </style></head>
 <body><div class="wrap">
@@ -116,7 +131,14 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none}
 <main>
 <div class="eyebrow">Your reputation snapshot</div>
 <div class="hero section">
-<div><section class="card profile"><div class="eyebrow">Community profile</div><div class="avatar" aria-label="Profile placeholder">MR</div><h1 id="mannyProfileName">Manny Rivera</h1><div class="handle" id="mannyHandle">@manny.rivera · Sample profile</div><div class="profile-editor" style="margin-top:14px;text-align:left"><label for="editMannyName">Edit profile name</label><input id="editMannyName" value="Manny Rivera"><button class="action compliment" id="saveMannyName" type="button">Save name</button><p class="profile-note" id="mannyNameStatus">Sample profile name can be edited.</p></div><div class="profile-badge" id="acceptedBadge">🍸😉👉✨ &nbsp; CHARMING</div></section><section class="plain character-panel"><h2>Your Character Meter</h2><div class="character"><div class="num" id="character">90</div><div><b>/ 100</b><p>Tracks how you participate and treat others. Demo value only.</p></div></div><div class="meter"><div class="fill" id="characterFill" style="width:90%;background:linear-gradient(90deg,#d9ad55,#f1d48d)"></div></div></section></div>
+<div><section class="card profile"><div class="eyebrow">Community profile</div><div class="avatar" aria-label="Profile placeholder">MR</div><h1 id="mannyProfileName">Manny Rivera</h1><div class="handle" id="mannyHandle">@manny.rivera · Sample profile</div><div class="profile-editor" style="margin-top:14px;text-align:left"><label for="editMannyName">Edit profile name</label><input id="editMannyName" value="Manny Rivera"><button class="action compliment" id="saveMannyName" type="button">Save name</button><p class="profile-note" id="mannyNameStatus">Sample profile name can be edited.</p></div><div class="profile-badge" id="acceptedBadge">🍸😉👉✨ &nbsp; CHARMING</div>
+<div class="profile-actions" aria-label="Actions for this profile">
+ <button class="action compliment" id="compliment" type="button">＋ Compliment <small>$1</small></button>
+ <button class="action kudos-profile" id="openProfileKudos" type="button">✦ Give Kudos <small>from $5</small></button>
+ <button class="action insult" id="insult" type="button">− Insult <small>$1.50</small></button>
+</div>
+<p class="profile-note profile-action-status" id="feedback" role="status" aria-live="polite"></p>
+</section><section class="plain character-panel"><h2>Your Character Meter</h2><div class="character"><div class="num" id="character">90</div><div><b>/ 100</b><p>Tracks how you participate and treat others. Demo value only.</p></div></div><div class="meter"><div class="fill" id="characterFill" style="width:90%;background:linear-gradient(90deg,#d9ad55,#f1d48d)"></div></div></section></div>
 <section class="plain"><div class="meter-head"><div><div class="eyebrow">Reputation meter</div><div class="score" id="score">7.8<span> / 10</span></div></div><div style="text-align:right;color:#9de8b5;font-weight:750">GOOD<br><small style="color:var(--muted);font-weight:400">Sample score</small></div></div><div class="rep-layout"><div class="vertical-scale"><span>10 · Strong</span><span>5 · Mixed</span><span>1 · Poor</span></div><div class="vertical-meter"><div class="fill" id="reputationFill"></div></div><div class="rep-copy"><p class="meter-note">A snapshot of how people report their interactions. It is feedback, not a verdict on a person's worth.</p></div></div></section>
 </div>
 <section class="plain section"><h2>Interaction dimensions</h2><div class="traits"><div class="trait"><div class="trait-top"><span>Reliability</span><span>8.2</span></div><small>Follows through and keeps commitments</small><div class="mini"><i style="width:82%"></i></div></div><div class="trait"><div class="trait-top"><span>Respectfulness</span><span>7.4</span></div><small>Treats others with consideration</small><div class="mini"><i style="width:74%"></i></div></div></div></section>
@@ -143,24 +165,43 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none}
  <p class="fineprint">The sacrifice emblem uses a symbolic heart and healing mark—not graphic injury imagery. These qualities are personal kudos from you, not verified claims.</p>
 </section>
 <section class="card section" id="sendKudosSection">
- <div class="eyebrow">Send a little recognition</div>
- <h2 style="margin:5px 0 8px">Send Kudos</h2>
- <p class="meter-note" style="margin-top:0">Choose a recipient, review the recognition, and confirm before anything is sent. Proposed demo price: $5 per recipient, with the full $5 intended for the recipient.</p>
+ <div class="eyebrow">Recognition that means something</div>
+ <h2 style="margin:5px 0 8px">Give Kudos</h2>
+ <p class="meter-note" style="margin-top:0">Choose an approved recognition for someone, or create a custom one for review. Standard Kudos are $5. Custom Kudos are $7 and must be approved before they can appear.</p>
  <div class="profile-editor">
   <label for="kudosRecipient">Who are your Kudos for?</label>
-  <select id="kudosRecipient"><option value="manny">Manny · Charming + Witty</option><option value="isai">Isai · Loyal + Selfless</option></select>
+  <select id="kudosRecipient"><option value="manny">Manny Rivera</option><option value="isai">Isai</option></select>
   <div class="kudos-box">
-   <b id="kudosHeading">Manny's Kudos</b>
-   <p id="kudosDescription" class="profile-note">Charming 🍸😉👉✨ · Witty 🧠</p>
-   <div class="price-row"><span>Recipient receives (proposed)</span><b>$5.00</b></div>
-   <p class="profile-note">Your confirmation is required. No payment is taken in this prototype.</p>
-   <button class="action kudos-confirm" id="reviewKudos" type="button">Review $5 Kudos</button>
-   <div id="kudosReview" hidden style="margin-top:12px;padding:13px;border:1px solid #68785f;border-radius:12px">
-    <b>Confirm your Kudos</b>
-    <p id="kudosConfirmText" class="profile-note">You are sending $5 to Manny.</p>
+   <b>Choose an approved attribute</b>
+   <p class="profile-note">Pick one or more qualities you want to recognize.</p>
+   <div class="kudos-attribute-grid" id="kudosAttributeGrid">
+    <label><input type="checkbox" name="kudosAttribute" value="Classy"> ✨ Classy</label>
+    <label><input type="checkbox" name="kudosAttribute" value="Charismatic"> 🌟 Charismatic</label>
+    <label><input type="checkbox" name="kudosAttribute" value="Witty"> 🧠 Witty</label>
+    <label><input type="checkbox" name="kudosAttribute" value="Loyal"> 🛡️ Loyal</label>
+    <label><input type="checkbox" name="kudosAttribute" value="Thoughtful"> 💚 Thoughtful</label>
+    <label><input type="checkbox" name="kudosAttribute" value="Selfless"> ❤️‍🩹 Selfless</label>
+    <label><input type="checkbox" name="kudosAttribute" value="Courageous"> 🦁 Courageous</label>
+    <label><input type="checkbox" name="kudosAttribute" value="Creative"> 🎨 Creative</label>
+   </div>
+   <div class="price-row"><span>Standard Kudos</span><b>$5.00</b></div>
+   <button class="action kudos-confirm" id="reviewKudos" type="button">Review standard Kudos · $5</button>
+   <div id="kudosReview" hidden style="margin-top:12px;padding:13px;border:1px solid #38523d;border-radius:12px">
+    <b>Review your Kudos</b>
+    <p id="kudosConfirmText" class="profile-note">Choose one or more attributes above.</p>
     <div class="actions"><button class="action compliment" id="confirmKudos" type="button">Confirm demo</button><button class="action insult" id="cancelKudos" type="button">Cancel</button></div>
    </div>
-   <p id="kudosStatus" class="profile-note" role="status" aria-live="polite">Not sent. This is a test flow only.</p>
+   <div class="custom-kudos-divider"></div>
+   <b>Make your own custom Kudos</b>
+   <p class="profile-note">Write something original. Custom wording is screened for insults, harassment, threats, slurs, sexual content, and other harmful material. Approval is required before display.</p>
+   <label for="customKudosTitle">Your custom title</label>
+   <input id="customKudosTitle" maxlength="32" placeholder="Example: One of a Kind">
+   <label for="customKudosMessage">Why are you giving this Kudos?</label>
+   <textarea id="customKudosMessage" rows="3" maxlength="180" placeholder="Write a short, respectful description..."></textarea>
+   <div class="price-row"><span>Custom Kudos · submitted for review</span><b>$7.00</b></div>
+   <button class="action kudos-custom" id="submitCustomKudos" type="button">Submit custom Kudos for review · $7</button>
+   <p id="customKudosStatus" class="profile-note" role="status" aria-live="polite">Not submitted. No payment is collected in this prototype.</p>
+   <p id="kudosStatus" class="profile-note" role="status" aria-live="polite">No Kudos sent. This is a test flow only.</p>
   </div>
  </div>
 </section>
@@ -306,7 +347,7 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none}
   </div>
 </section>
 
-<section class="plain feedback-actions"><div class="actions"><button class="action compliment" id="compliment">＋ Compliment</button><button class="action insult" id="insult">− Insult</button></div><p class="fineprint">Demo only. No money is collected and no public score is changed.</p><div id="feedback" role="status" aria-live="polite" class="fineprint"></div></section>
+
 <section class="card section"><h2>Recent activity · Sample</h2><div class="activity"><div class="event"><span>Positive feedback received</span><small>Example</small></div><div class="event"><span>Reliability tag added</span><small>Example</small></div><div class="event"><span>Profile created</span><small>Example</small></div></div></section>
 <div class="notice"><b>Prototype notice:</b> This is a visual demo using sample data stored only in this page. It has no accounts, backend, identity verification, real moderation, payments, or live user ratings. Serious safety reports must remain separate from insults and must never require payment.</div>
 </main><footer>Rate Me · Built around real interactions, accountability, respect, and community feedback.</footer>
@@ -489,22 +530,53 @@ document.querySelectorAll('[data-claim]').forEach(button=>button.addEventListene
 }));
 
 const kudosRecipient=document.getElementById('kudosRecipient');
-function updateKudosReview(){
- const isManny=kudosRecipient.value==='manny';
- const name=isManny?'Manny':'Isai';
- document.getElementById('kudosHeading').textContent=name+"'s Kudos";
- document.getElementById('kudosDescription').textContent=isManny?'Charming 🍸😉👉✨ · Witty 🧠':'Loyal 🛡️ · Selfless ❤️‍🩹';
- document.getElementById('kudosConfirmText').textContent='You are confirming a $5 Kudos gift intended for '+name+'. The recipient is intended to receive the full $5.';
- document.getElementById('kudosReview').hidden=true;
- document.getElementById('kudosStatus').textContent='Not sent. Review the details before confirming.';
+function selectedKudosAttributes(){
+ return [...document.querySelectorAll('input[name="kudosAttribute"]:checked')].map(input=>input.value);
 }
-kudosRecipient.addEventListener('change',updateKudosReview);
-document.getElementById('reviewKudos').addEventListener('click',()=>{updateKudosReview();document.getElementById('kudosReview').hidden=false;});
-document.getElementById('cancelKudos').addEventListener('click',()=>{document.getElementById('kudosReview').hidden=true;document.getElementById('kudosStatus').textContent='Cancelled. Nothing was sent.';});
-document.getElementById('confirmKudos').addEventListener('click',()=>{
- const name=kudosRecipient.value==='manny'?'Manny':'Isai';
+function updateKudosReview(){
+ const name=kudosRecipient.value==='manny'?'Manny Rivera':'Isai';
+ const attributes=selectedKudosAttributes();
+ document.getElementById('kudosConfirmText').textContent=attributes.length
+  ? 'You are previewing $5 standard Kudos for '+name+': '+attributes.join(', ')+'. No payment is taken.'
+  : 'Choose at least one approved attribute before confirming.';
+ document.getElementById('confirmKudos').disabled=attributes.length===0;
+}
+kudosRecipient.addEventListener('change',()=>{document.getElementById('kudosReview').hidden=true;updateKudosReview();});
+document.querySelectorAll('input[name="kudosAttribute"]').forEach(input=>input.addEventListener('change',()=>{document.getElementById('kudosReview').hidden=true;updateKudosReview();}));
+document.getElementById('reviewKudos').addEventListener('click',()=>{
+ updateKudosReview();
+ if(!selectedKudosAttributes().length){document.getElementById('kudosStatus').textContent='Please select at least one approved attribute.';return;}
+ document.getElementById('kudosReview').hidden=false;
+});
+document.getElementById('cancelKudos').addEventListener('click',()=>{
  document.getElementById('kudosReview').hidden=true;
- document.getElementById('kudosStatus').textContent='Demo confirmed: $5 Kudos marked as pending for '+name+'. No payment was collected and no money was transferred.';
+ document.getElementById('kudosStatus').textContent='Cancelled. Nothing was sent.';
+});
+document.getElementById('confirmKudos').addEventListener('click',()=>{
+ const name=kudosRecipient.value==='manny'?'Manny Rivera':'Isai';
+ const attributes=selectedKudosAttributes();
+ document.getElementById('kudosReview').hidden=true;
+ document.getElementById('kudosStatus').textContent='Demo only: $5 standard Kudos preview for '+name+' — '+attributes.join(', ')+'. No payment was collected and no money was transferred.';
+});
+document.getElementById('submitCustomKudos').addEventListener('click',()=>{
+ const title=document.getElementById('customKudosTitle').value.trim();
+ const message=document.getElementById('customKudosMessage').value.trim();
+ const status=document.getElementById('customKudosStatus');
+ if(title.length<3||message.length<8){status.textContent='Please add a title (at least 3 characters) and a respectful description (at least 8 characters).';return;}
+ const submission={recipient:kudosRecipient.value,title,message,priceCents:700,status:'pending_review',createdAt:new Date().toISOString()};
+ try{
+  const queue=JSON.parse(localStorage.getItem('rateMeCustomKudosPreviewQueue')||'[]');
+  queue.push(submission);
+  localStorage.setItem('rateMeCustomKudosPreviewQueue',JSON.stringify(queue));
+  status.textContent='Saved as a local demo review request. It has NOT been sent to the Rate Me team, screened by AI, approved, or charged. A real moderation inbox must be connected before launch.';
+ }catch(e){
+  status.textContent='Could not save this local demo request on this device.';
+ }
+});
+document.getElementById('openProfileKudos').addEventListener('click',()=>{
+ document.querySelector('[data-page="kudos"]')?.click();
+ document.getElementById('kudosRecipient').value='manny';
+ document.getElementById('sendKudosSection').scrollIntoView({behavior:'smooth',block:'start'});
 });
 let selectedPhotoFile=null;
 let selectedPhotoDataUrl='';
