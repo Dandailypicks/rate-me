@@ -202,6 +202,12 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none}
    <button class="action kudos-custom" id="submitCustomKudos" type="button">Submit custom Kudos for review · $7</button>
    <p id="customKudosStatus" class="profile-note" role="status" aria-live="polite">Not submitted. No payment is collected in this prototype.</p>
    <p id="kudosStatus" class="profile-note" role="status" aria-live="polite">No Kudos sent. This is a test flow only.</p>
+   <section id="adminKudosQueue" hidden style="margin-top:18px;padding:14px;border:1px solid #8b7443;border-radius:14px;background:#19170f">
+    <b>Private moderation inbox</b>
+    <p class="profile-note">Only approved moderators can see and review pending custom Kudos.</p>
+    <div id="adminKudosItems" class="activity"></div>
+    <p id="adminKudosStatus" class="profile-note" role="status" aria-live="polite"></p>
+   </section>
   </div>
  </div>
 </section>
@@ -558,20 +564,34 @@ document.getElementById('confirmKudos').addEventListener('click',()=>{
  document.getElementById('kudosReview').hidden=true;
  document.getElementById('kudosStatus').textContent='Demo only: $5 standard Kudos preview for '+name+' — '+attributes.join(', ')+'. No payment was collected and no money was transferred.';
 });
-document.getElementById('submitCustomKudos').addEventListener('click',()=>{
+document.getElementById('submitCustomKudos').addEventListener('click',async()=>{
  const title=document.getElementById('customKudosTitle').value.trim();
  const message=document.getElementById('customKudosMessage').value.trim();
  const status=document.getElementById('customKudosStatus');
- if(title.length<3||message.length<8){status.textContent='Please add a title (at least 3 characters) and a respectful description (at least 8 characters).';return;}
- const submission={recipient:kudosRecipient.value,title,message,priceCents:700,status:'pending_review',createdAt:new Date().toISOString()};
+ const button=document.getElementById('submitCustomKudos');
+ if(title.length<3||message.length<8){status.textContent='Please add a title (at least 3 characters) and a description (at least 8 characters).';return;}
+ const client=window.rateMeClient;
+ if(!client){status.textContent='Account service is not ready. Refresh the page and sign in.';return;}
+ button.disabled=true;status.textContent='Sending your custom Kudos for private review…';
  try{
-  const queue=JSON.parse(localStorage.getItem('rateMeCustomKudosPreviewQueue')||'[]');
-  queue.push(submission);
-  localStorage.setItem('rateMeCustomKudosPreviewQueue',JSON.stringify(queue));
-  status.textContent='Saved as a local demo review request. It has NOT been sent to the Rate Me team, screened by AI, approved, or charged. A real moderation inbox must be connected before launch.';
- }catch(e){
-  status.textContent='Could not save this local demo request on this device.';
- }
+  const {data:userData,error:userError}=await client.auth.getUser();
+  if(userError)throw userError;
+  const user=userData?.user;
+  if(!user){status.textContent='Please sign in before submitting custom Kudos.';return;}
+  const recipientId=kudosRecipient.value;
+  if(!recipientId){status.textContent='Choose a member profile first.';return;}
+  const {error}=await client.from('kudos_submissions').insert({
+   sender_id:user.id,recipient_id:recipientId,custom_title:title,
+   custom_message:message,price_cents:700,status:'pending_review'
+  });
+  if(error)throw error;
+  status.textContent='Submitted successfully. Your custom Kudos is private and will not appear on the profile unless a moderator approves it. No payment has been collected.';
+  document.getElementById('customKudosTitle').value='';
+  document.getElementById('customKudosMessage').value='';
+  if(typeof window.refreshRateMeKudosAdmin==='function')window.refreshRateMeKudosAdmin();
+ }catch(error){
+  status.textContent='Could not submit yet: '+(error.message||'Check that the Rate Me Kudos database setup has been completed.');
+ }finally{button.disabled=false;}
 });
 document.getElementById('openProfileKudos').addEventListener('click',()=>{
  document.querySelector('[data-page="kudos"]')?.click();
@@ -698,8 +718,59 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
   auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}
  });
+ window.rateMeClient=client;
  let currentUser=null;
  let existingProfile=null;
+
+ async function refreshKudosMembers(){
+  const select=document.getElementById('kudosRecipient');
+  if(!select)return;
+  const previous=select.value;
+  const {data,error}=await client.from('profiles').select('id,display_name').order('display_name');
+  if(error){select.innerHTML='<option value="">Member list unavailable</option>';return;}
+  select.innerHTML='';
+  if(!data||!data.length){select.innerHTML='<option value="">No member profiles yet</option>';return;}
+  data.forEach(profile=>{
+   const option=document.createElement('option');
+   option.value=profile.id;option.textContent=profile.display_name||'Rate Me member';
+   select.appendChild(option);
+  });
+  if(data.some(profile=>profile.id===previous))select.value=previous;
+ }
+
+ async function refreshKudosAdminQueue(){
+  const panel=document.getElementById('adminKudosQueue');
+  const list=document.getElementById('adminKudosItems');
+  const status=document.getElementById('adminKudosStatus');
+  if(!panel||!list)return;
+  const isAdmin=currentUser&&(currentUser.app_metadata?.role==='admin'||currentUser.app_metadata?.roles?.includes('admin'));
+  if(!isAdmin){panel.hidden=true;return;}
+  panel.hidden=false;list.replaceChildren();status.textContent='Loading pending submissions…';
+  const {data,error}=await client.from('kudos_submissions').select('id,sender_id,recipient_id,custom_title,custom_message,created_at,price_cents').eq('status','pending_review').order('created_at',{ascending:true});
+  if(error){status.textContent='Could not load the review inbox: '+error.message;return;}
+  if(!data?.length){status.textContent='No custom Kudos are waiting for review.';return;}
+  status.textContent=data.length+' pending submission(s).';
+  data.forEach(item=>{
+   const card=document.createElement('article');card.className='event';card.style.display='block';
+   const title=document.createElement('b');title.textContent=item.custom_title;
+   const body=document.createElement('p');body.textContent=item.custom_message;body.style.margin='7px 0';
+   const meta=document.createElement('small');meta.textContent='Recipient: '+item.recipient_id+' · Submitted: '+new Date(item.created_at).toLocaleString();
+   const actions=document.createElement('div');actions.className='actions';actions.style.marginTop='10px';
+   const approve=document.createElement('button');approve.type='button';approve.className='action compliment';approve.textContent='Approve';
+   const reject=document.createElement('button');reject.type='button';reject.className='action insult';reject.textContent='Reject';
+   async function decide(nextStatus){
+    approve.disabled=reject.disabled=true;
+    const {error:updateError}=await client.from('kudos_submissions').update({status:nextStatus,reviewed_at:new Date().toISOString(),reviewer_id:currentUser.id}).eq('id',item.id).eq('status','pending_review');
+    if(updateError){status.textContent='Review action failed: '+updateError.message;approve.disabled=reject.disabled=false;return;}
+    card.remove();status.textContent='Submission '+nextStatus+'. Refreshing inbox…';
+    await refreshKudosAdminQueue();
+   }
+   approve.addEventListener('click',()=>decide('approved'));
+   reject.addEventListener('click',()=>decide('rejected'));
+   actions.append(approve,reject);card.append(title,body,meta,actions);list.appendChild(card);
+  });
+ }
+ window.refreshRateMeKudosAdmin=refreshKudosAdminQueue;
 
  function message(el,text){
   if(el)el.textContent=text;
@@ -954,7 +1025,9 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
  client.auth.onAuthStateChange((event,session)=>{
   setSignedIn(session?.user||null);
   if(session?.user){
-   setTimeout(()=>loadProfile(),0);
+   setTimeout(async()=>{await loadProfile();await refreshKudosMembers();await refreshKudosAdminQueue();},0);
+  }else{
+   const q=document.getElementById('adminKudosQueue');if(q)q.hidden=true;
   }
  });
  async function init(){
@@ -963,6 +1036,8 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
    if(error)throw error;
    setSignedIn(data.session?.user||null);
    if(data.session?.user)await loadProfile();
+   await refreshKudosMembers();
+   await refreshKudosAdminQueue();
   }catch(e){
    setSignedIn(null);
    message(status,'Could not restore your login session: '+(e.message||'Refresh and sign in again.'));
