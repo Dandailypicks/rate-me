@@ -29,3 +29,14 @@ create table if not exists public.face_match_consent_events (
 alter table public.face_match_consent_events enable row level security;
 revoke all on table public.face_match_consent_events from anon, authenticated, public;
 
+
+-- Prevent one signed-in account from using the endpoint to enumerate the member set.
+create table if not exists public.face_match_attempts (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  attempted_at timestamptz not null default now()
+);
+create index if not exists face_match_attempts_user_time_idx
+  on public.face_match_attempts (user_id, attempted_at desc);
+alter table public.face_match_attempts enable row level security;
+revoke all on table public.face_match_attempts from anon, authenticated, public;
