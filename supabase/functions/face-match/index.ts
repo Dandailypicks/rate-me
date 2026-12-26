@@ -90,23 +90,38 @@ Deno.serve(async (req) => {
     }
 
     if (action === "enroll") {
-      if (body?.consent !== true || body?.consentVersion !== CONSENT_VERSION) {
-        return json({ error: "Explicit current consent is required to enroll." }, 400);
+      if (body?.consent !== true || body?.consentVersion !== CONSENT_VERSION || body?.adultConfirmed !== true) {
+        return json({ error: "Explicit current consent and adult confirmation are required to enroll." }, 400);
       }
       if (!validDescriptor(body?.descriptor)) return json({ error: "A valid on-device face descriptor is required." }, 400);
+      const maxDistanceText = Deno.env.get("FACE_MATCH_MAX_DISTANCE");
+      if (!maxDistanceText || !Number.isFinite(Number(maxDistanceText))) {
+        return json({ error: "Enrollment is disabled until a validated duplicate-check threshold is configured." }, 503);
+      }
+      const maxDistance = Number(maxDistanceText);
+      if (maxDistance <= 0 || maxDistance >= 2) return json({ error: "The configured match threshold is invalid." }, 503);
+      const { data: existingRows, error: existingError } = await admin.from("face_match_templates")
+        .select("user_id, encrypted_embedding, encryption_nonce").neq("user_id", authData.user.id);
+      if (existingError) throw existingError;
+      for (const row of existingRows ?? []) {
+        const stored = await decryptDescriptor(row);
+        if (euclideanDistance(body.descriptor, stored) <= maxDistance) {
+          return json({ error: "This face may already be enrolled on another Rate Me account. Contact support if you believe this is a mistake." }, 409);
+        }
+      }
       const encrypted = await encryptDescriptor(body.descriptor);
       const { error } = await admin.from("face_match_templates").upsert({
         user_id: authData.user.id, ...encrypted, consent_version: CONSENT_VERSION, consented_at: new Date().toISOString(),
       });
       if (error) throw error;
       await admin.from("face_match_consent_events").insert({
-        user_id: authData.user.id, event: "enrolled", consent_version: CONSENT_VERSION,
+        user_id: authData.user.id, event: "enrolled", consent_version: CONSENT_VERSION, adult_confirmed: true,
       });
       return json({ ok: true, message: "Your opt-in face template was securely enrolled." });
     }
 
     if (action === "match") {
-      if (body?.scanConsent !== true) return json({ error: "Consent is required for this scan." }, 400);
+      if (body?.scanConsent !== true || body?.adultConfirmed !== true) return json({ error: "Scan consent and adult confirmation are required." }, 400);
       if (!validDescriptor(body?.descriptor)) return json({ error: "A valid on-device face descriptor is required." }, 400);
       const maxDistanceText = Deno.env.get("FACE_MATCH_MAX_DISTANCE");
       if (!maxDistanceText || !Number.isFinite(Number(maxDistanceText))) {
