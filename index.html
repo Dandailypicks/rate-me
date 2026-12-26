@@ -900,7 +900,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
   try{
    if(!faceAdult.checked||!faceEnrollConsent.checked)throw new Error('Confirm you are 18+ and check the separate enrollment consent first.');
    const descriptor=await captureFaceDescriptor();faceStatus.textContent='Encrypting and saving your opt-in face template…';
-   const result=await callFaceFunction({action:'enroll',consent:true,consentVersion:FACE_CONSENT_VERSION,descriptor});
+   const result=await callFaceFunction({action:'enroll',consent:true,adultConfirmed:true,consentVersion:FACE_CONSENT_VERSION,descriptor});
    faceStatus.textContent=result.message||'Your face template is enrolled.';
   }catch(error){faceStatus.textContent=error.message||'Enrollment failed.';}finally{updateFaceControls();}
  });
@@ -909,7 +909,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
   try{
    if(!faceAdult.checked||!faceScanConsent.checked)throw new Error('Confirm you are 18+ and check the separate scan consent first.');
    const descriptor=await captureFaceDescriptor();faceStatus.textContent='Comparing only against members who opted in…';
-   const result=await callFaceFunction({action:'match',scanConsent:true,descriptor});
+   const result=await callFaceFunction({action:'match',scanConsent:true,adultConfirmed:true,descriptor});
    if(!result.matched)faceStatus.textContent='No opted-in member match was found. You can still share or create a profile normally.';
    else{
     faceResult.replaceChildren();const heading=document.createElement('b');heading.textContent='Possible Rate Me match';
