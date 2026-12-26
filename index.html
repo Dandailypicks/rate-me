@@ -244,6 +244,16 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none}
   <input id="myPhoto" type="file" accept="image/*" aria-label="Choose a profile photo" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
   <p class="profile-note">Choose a JPG, PNG, WebP, GIF, or iPhone HEIC/HEIF photo up to 25 MB. HEIC/HEIF photos are converted to JPEG when saved. A profile photo is optional.</p>
   <div id="photoStatus" class="profile-note" role="status" aria-live="polite">No profile photo selected. You can add one or continue without a photo.</div>
+  <div class="kudos-box" id="selfieAiCheck" style="margin-top:12px">
+   <h3 style="margin:0 0 8px">Optional AI selfie check</h3>
+   <p class="profile-note">With your permission, Rate Me can check on this device whether your selected photo appears to contain one clear face. This does not identify you or prove your identity.</p>
+   <label style="display:flex;gap:9px;align-items:flex-start;margin:10px 0">
+    <input id="selfieAiConsent" type="checkbox" style="width:auto;margin-top:3px">
+    <span>I agree to let this AI check analyze my selected photo on this device. The check result is not a face identity match.</span>
+   </label>
+   <button class="action compliment" id="runSelfieAiCheck" type="button" disabled>Run AI photo check</button>
+   <p class="profile-note" id="selfieAiStatus" role="status" aria-live="polite">No AI check has been run. This is optional.</p>
+  </div>
   <div id="photoAdjustments" class="profile-editor" hidden style="margin-top:10px">
    <p class="profile-note">Photo selected. You can replace it or remove it.</p>
    <div class="actions">
@@ -639,6 +649,45 @@ function openPhotoLibrary(){
 document.getElementById('openPhotoPicker').addEventListener('click',openPhotoLibrary);
 document.getElementById('chooseAnotherPhoto').addEventListener('click',openPhotoLibrary);
 
+
+ // Optional on-device AI photo check. No image is sent to a server for this check.
+ const aiConsent=document.getElementById('selfieAiConsent');
+ const aiButton=document.getElementById('runSelfieAiCheck');
+ const aiStatus=document.getElementById('selfieAiStatus');
+ let faceDetectorPromise=null;
+ aiConsent.addEventListener('change',()=>{
+  aiButton.disabled=!aiConsent.checked||!selectedPhotoFile;
+  aiStatus.textContent=aiConsent.checked?'Consent given. Choose a photo and run the optional check.':'Consent withdrawn. No AI check will run.';
+ });
+ function getLocalFaceDetector(){
+  if(!faceDetectorPromise){
+   faceDetectorPromise=(async()=>{
+    const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+    const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    return vision.FaceDetector.createFromOptions(fileset,{
+     baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/1/blaze_face_short_range.tflite'},
+     runningMode:'IMAGE',minDetectionConfidence:0.55
+    });
+   })().catch(error=>{faceDetectorPromise=null;throw error;});
+  }
+  return faceDetectorPromise;
+ }
+ aiButton.addEventListener('click',async()=>{
+  if(!aiConsent.checked||!selectedPhotoFile){aiStatus.textContent='Choose a photo and give permission first.';return;}
+  aiButton.disabled=true;aiStatus.textContent='Loading the free on-device AI model and checking your photo…';
+  let objectUrl='';
+  try{
+   const detector=await getLocalFaceDetector();const photo=new Image();objectUrl=URL.createObjectURL(selectedPhotoFile);
+   await new Promise((resolve,reject)=>{photo.onload=resolve;photo.onerror=()=>reject(new Error('The photo could not be opened on this device.'));photo.src=objectUrl;});
+   const faces=detector.detect(photo).detections||[];
+   if(faces.length===1){
+    const score=faces[0].categories?.[0]?.score??0;
+    aiStatus.textContent=score>=0.55?'AI photo check passed: one face was detected. This does not verify who the person is.':'AI could not confidently assess this photo. Try a clearer, well-lit selfie.';
+   }else if(faces.length===0)aiStatus.textContent='AI could not find a clear face. Try a well-lit photo facing the camera.';
+   else aiStatus.textContent='More than one face was detected. Choose a photo showing only you.';
+  }catch(error){aiStatus.textContent='The free AI check could not load or run on this device. You can still use your profile photo without it. '+(error.message||'');}
+  finally{if(objectUrl)URL.revokeObjectURL(objectUrl);aiButton.disabled=!aiConsent.checked||!selectedPhotoFile;}
+ });
 photoPicker.addEventListener('change',event=>{
  const file=event.target.files&&event.target.files[0];
  if(!file)return;
@@ -668,6 +717,8 @@ photoPicker.addEventListener('change',event=>{
   updateProfilePreviewText();
   document.getElementById('myProfilePreview').hidden=false;
   setPhotoStatus('Photo selected. Your picture is previewed below. Choose “Save my profile to Rate Me” to upload it to your account.');
+   aiButton.disabled=!aiConsent.checked||!selectedPhotoFile;
+   aiStatus.textContent=aiConsent.checked?'Photo selected. You may run the optional AI check.':'Give permission above to run the optional AI check.';
  };
  reader.onerror=()=>{
   selectedPhotoFile=null;
@@ -686,6 +737,7 @@ document.getElementById('removePhoto').addEventListener('click',()=>{
  document.getElementById('myProfilePreview').hidden=true;
  updateProfilePhotoPreview('');
  setPhotoStatus('Photo removal is pending. Save your profile to confirm the change.');
+  aiConsent.checked=false;aiButton.disabled=true;aiStatus.textContent='No photo selected. Optional AI check cleared.';
 });
 
 function updateProfilePreviewText(){
