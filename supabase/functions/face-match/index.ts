@@ -7,7 +7,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://rate-me-3b5t.onrender.com",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
@@ -114,6 +114,16 @@ Deno.serve(async (req) => {
       }
       const maxDistance = Number(maxDistanceText);
       if (maxDistance <= 0 || maxDistance >= 2) return json({ error: "The configured match threshold is invalid." }, 503);
+
+      const { data: recentAttempts, error: attemptsError } = await admin.from("face_match_attempts")
+        .select("id").eq("user_id", authData.user.id)
+        .gte("attempted_at", new Date(Date.now() - 60 * 60 * 1000).toISOString());
+      if (attemptsError) throw attemptsError;
+      if ((recentAttempts ?? []).length >= 10) {
+        return json({ error: "You have reached the face-search limit. Please try again later." }, 429);
+      }
+      const { error: attemptInsertError } = await admin.from("face_match_attempts").insert({ user_id: authData.user.id });
+      if (attemptInsertError) throw attemptInsertError;
 
       const { data: rows, error } = await admin.from("face_match_templates")
         .select("user_id, encrypted_embedding, encryption_nonce")
