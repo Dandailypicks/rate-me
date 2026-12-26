@@ -254,6 +254,18 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none}
    <button class="action compliment" id="runSelfieAiCheck" type="button" disabled>Run AI photo check</button>
    <p class="profile-note" id="selfieAiStatus" role="status" aria-live="polite">No AI check has been run. This is optional.</p>
   </div>
+  <div class="kudos-box" id="liveFaceMatch" style="margin-top:14px">
+   <h3 style="margin:0 0 8px">Find a Rate Me member · live face scan</h3>
+   <p class="profile-note">This is separate from your profile photo. Your camera image is processed on this device; only a numerical face template is sent for encrypted matching against members who enrolled. A result is only a possible profile match, not proof of identity.</p>
+   <label style="display:flex;gap:9px;align-items:flex-start;margin:10px 0"><input id="faceAdultConfirm" type="checkbox" style="width:auto;margin-top:3px"><span>I confirm I am 18 or older.</span></label>
+   <label style="display:flex;gap:9px;align-items:flex-start;margin:10px 0"><input id="faceEnrollConsent" type="checkbox" style="width:auto;margin-top:3px"><span>I voluntarily agree to enroll my face template for Rate Me member matching. Rate Me will store an encrypted template, not my camera video. I can withdraw and request deletion at any time.</span></label>
+   <label style="display:flex;gap:9px;align-items:flex-start;margin:10px 0"><input id="faceScanConsent" type="checkbox" style="width:auto;margin-top:3px"><span>I agree to this live scan being compared with the encrypted templates of members who opted in. The scan is not used for legal identity verification.</span></label>
+   <div class="actions" style="margin:12px 0"><button class="action wallet-action" id="faceCameraStart" type="button">Turn on camera</button><button class="action insult" id="faceCameraStop" type="button" disabled>Turn off camera</button></div>
+   <video id="faceCameraVideo" autoplay muted playsinline hidden style="width:100%;max-width:360px;border-radius:14px;background:#090909"></video>
+   <div class="actions" style="margin-top:10px"><button class="action compliment" id="faceEnrollButton" type="button" disabled>Enroll my face</button><button class="action compliment" id="faceLookupButton" type="button" disabled>Find a matching member</button><button class="action insult" id="faceWithdrawButton" type="button" disabled>Delete my face enrollment</button></div>
+   <p class="profile-note" id="faceMatchStatus" role="status" aria-live="polite">Optional. Sign in, review the consent choices, and turn on your camera to begin.</p>
+   <div id="faceMatchResult" hidden class="event" style="margin-top:10px"></div>
+  </div>
   <div id="photoAdjustments" class="profile-editor" hidden style="margin-top:10px">
    <p class="profile-note">Photo selected. You can replace it or remove it.</p>
    <div class="actions">
@@ -824,7 +836,99 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
  });
  window.rateMeClient=client;
  let currentUser=null;
- let existingProfile=null;
+ let existingProfile=null; 
+ // Live opt-in member matching. Camera frames stay on-device; only a numerical descriptor is sent.
+ const faceStatus=document.getElementById('faceMatchStatus'), faceVideo=document.getElementById('faceCameraVideo');
+ const faceStart=document.getElementById('faceCameraStart'), faceStop=document.getElementById('faceCameraStop');
+ const faceEnroll=document.getElementById('faceEnrollButton'), faceLookup=document.getElementById('faceLookupButton');
+ const faceWithdraw=document.getElementById('faceWithdrawButton'), faceAdult=document.getElementById('faceAdultConfirm');
+ const faceEnrollConsent=document.getElementById('faceEnrollConsent'), faceScanConsent=document.getElementById('faceScanConsent');
+ const faceResult=document.getElementById('faceMatchResult'), FACE_CONSENT_VERSION='rate-me-face-match-v1';
+ const FACE_MODEL_URL='https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights';
+ let faceCameraStream=null, faceApiPromise=null;
+ function updateFaceControls(){
+  const signedIn=!!currentUser, adult=!!faceAdult?.checked, cameraOn=!!faceCameraStream;
+  if(faceEnroll)faceEnroll.disabled=!(signedIn&&adult&&faceEnrollConsent?.checked&&cameraOn);
+  if(faceLookup)faceLookup.disabled=!(signedIn&&adult&&faceScanConsent?.checked&&cameraOn);
+  if(faceWithdraw)faceWithdraw.disabled=!signedIn;
+  if(faceStart)faceStart.disabled=!signedIn||cameraOn;
+  if(faceStop)faceStop.disabled=!cameraOn;
+ }
+ async function loadFaceApi(){
+  if(!faceApiPromise)faceApiPromise=(async()=>{
+   if(!window.faceapi)await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.js';
+    script.onload=resolve;script.onerror=()=>reject(new Error('Face model library could not load. Check your connection.'));
+    document.head.appendChild(script);
+   });
+   const api=window.faceapi;if(!api)throw new Error('Face model library did not initialize.');
+   faceStatus.textContent='Loading face models onto this device…';
+   await Promise.all([api.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL),api.nets.faceLandmark68Net.loadFromUri(FACE_MODEL_URL),api.nets.faceRecognitionNet.loadFromUri(FACE_MODEL_URL)]);
+   return api;
+  })().catch(error=>{faceApiPromise=null;throw error;});
+  return faceApiPromise;
+ }
+ async function startFaceCamera(){
+  if(!currentUser)throw new Error('Sign in to your Rate Me account first.');
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera access is unavailable. Open Rate Me in Safari over HTTPS.');
+  faceStatus.textContent='Requesting camera permission…';
+  faceCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});
+  faceVideo.srcObject=faceCameraStream;faceVideo.hidden=false;await faceVideo.play();updateFaceControls();
+  faceStatus.textContent='Camera is on. Center your face in good lighting, then choose enroll or lookup.';
+ }
+ function stopFaceCamera(){
+  if(faceCameraStream)faceCameraStream.getTracks().forEach(track=>track.stop());
+  faceCameraStream=null;if(faceVideo){faceVideo.pause();faceVideo.srcObject=null;faceVideo.hidden=true;}updateFaceControls();
+ }
+ async function captureFaceDescriptor(){
+  if(!faceCameraStream||!faceVideo.videoWidth)throw new Error('Turn on the camera and wait for the preview.');
+  const api=await loadFaceApi();faceStatus.textContent='Checking the live camera image on this device…';
+  const detections=await api.detectAllFaces(faceVideo,new api.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:0.5})).withFaceLandmarks().withFaceDescriptors();
+  if(detections.length!==1)throw new Error(detections.length===0?'No face detected. Face the camera in brighter lighting.':'More than one face is visible. Make sure only you are in view.');
+  return Array.from(detections[0].descriptor);
+ }
+ async function callFaceFunction(body){
+  const {data,error}=await client.functions.invoke('face-match',{body});
+  if(error)throw new Error(error.message||'Secure face-matching service could not be reached.');
+  if(data?.error)throw new Error(data.error);return data;
+ }
+ faceStart?.addEventListener('click',async()=>{faceStart.disabled=true;try{await startFaceCamera();}catch(error){stopFaceCamera();faceStatus.textContent=error.message||'Could not start camera.';updateFaceControls();}});
+ faceStop?.addEventListener('click',stopFaceCamera);
+ [faceAdult,faceEnrollConsent,faceScanConsent].forEach(el=>el?.addEventListener('change',updateFaceControls));
+ faceEnroll?.addEventListener('click',async()=>{
+  faceEnroll.disabled=true;faceResult.hidden=true;
+  try{
+   if(!faceAdult.checked||!faceEnrollConsent.checked)throw new Error('Confirm you are 18+ and check the separate enrollment consent first.');
+   const descriptor=await captureFaceDescriptor();faceStatus.textContent='Encrypting and saving your opt-in face template…';
+   const result=await callFaceFunction({action:'enroll',consent:true,consentVersion:FACE_CONSENT_VERSION,descriptor});
+   faceStatus.textContent=result.message||'Your face template is enrolled.';
+  }catch(error){faceStatus.textContent=error.message||'Enrollment failed.';}finally{updateFaceControls();}
+ });
+ faceLookup?.addEventListener('click',async()=>{
+  faceLookup.disabled=true;faceResult.hidden=true;
+  try{
+   if(!faceAdult.checked||!faceScanConsent.checked)throw new Error('Confirm you are 18+ and check the separate scan consent first.');
+   const descriptor=await captureFaceDescriptor();faceStatus.textContent='Comparing only against members who opted in…';
+   const result=await callFaceFunction({action:'match',scanConsent:true,descriptor});
+   if(!result.matched)faceStatus.textContent='No opted-in member match was found. You can still share or create a profile normally.';
+   else{
+    faceResult.replaceChildren();const heading=document.createElement('b');heading.textContent='Possible Rate Me match';
+    const name=document.createElement('p');name.textContent=result.profile?.display_name||'Rate Me member';
+    const note=document.createElement('p');note.className='profile-note';note.textContent='This is only a possible match. Confirm with the person before relying on it.';
+    if(result.profile?.avatar_url){const img=document.createElement('img');img.src=result.profile.avatar_url;img.alt='Possible match profile photo';img.style.cssText='width:88px;height:88px;object-fit:cover;border-radius:50%;display:block;margin:8px 0';faceResult.append(heading,img,name,note);}
+    else faceResult.append(heading,name,note);
+    faceResult.hidden=false;faceStatus.textContent='A possible match was found. No identity verification was performed.';
+   }
+  }catch(error){faceStatus.textContent=error.message||'Face lookup failed.';}finally{updateFaceControls();}
+ });
+ faceWithdraw?.addEventListener('click',async()=>{
+  if(!confirm('Delete your saved face-matching template and withdraw consent?'))return;
+  faceWithdraw.disabled=true;
+  try{const result=await callFaceFunction({action:'withdraw'});faceStatus.textContent=result.message||'Your face enrollment was deleted.';faceEnrollConsent.checked=false;}
+  catch(error){faceStatus.textContent=error.message||'Could not delete your enrollment.';}finally{updateFaceControls();}
+ });
+ window.addEventListener('pagehide',stopFaceCamera);
+
 
  function memberProfileUrl(profileId){
   const url=new URL(window.location.href);
@@ -995,6 +1099,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.
 
  function setSignedIn(user){
   currentUser=user||null;
+  updateFaceControls();
   signUp.hidden=!!user;
   signIn.hidden=!!user;
   signOut.hidden=!user;
