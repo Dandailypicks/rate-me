@@ -137,6 +137,8 @@ Deno.serve(async (req) => {
       if ((recentAttempts ?? []).length >= 10) {
         return json({ error: "You have reached the face-search limit. Please try again later." }, 429);
       }
+      await admin.from("face_match_attempts").delete()
+        .lt("attempted_at", new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
       const { error: attemptInsertError } = await admin.from("face_match_attempts").insert({ user_id: authData.user.id });
       if (attemptInsertError) throw attemptInsertError;
 
