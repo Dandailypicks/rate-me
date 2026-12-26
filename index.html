@@ -655,10 +655,15 @@ document.getElementById('chooseAnotherPhoto').addEventListener('click',openPhoto
  const aiButton=document.getElementById('runSelfieAiCheck');
  const aiStatus=document.getElementById('selfieAiStatus');
  let faceDetectorPromise=null;
- aiConsent.addEventListener('change',()=>{
-  aiButton.disabled=!aiConsent.checked||!selectedPhotoFile;
-  aiStatus.textContent=aiConsent.checked?'Consent given. Choose a photo and run the optional check.':'Consent withdrawn. No AI check will run.';
- });
+ function updateAiConsentUI(){
+  // Consent alone enables the action; the click handler explains if no photo is selected.
+  aiButton.disabled=!aiConsent.checked;
+  aiStatus.textContent=aiConsent.checked
+   ?(selectedPhotoFile?'Consent given. You can run the optional AI photo check.':'Consent given. Choose a photo, then run the optional check.')
+   :'Consent withdrawn. No AI check will run.';
+ }
+ aiConsent.addEventListener('input',updateAiConsentUI);
+ aiConsent.addEventListener('change',updateAiConsentUI);
  function getLocalFaceDetector(){
   if(!faceDetectorPromise){
    faceDetectorPromise=(async()=>{
@@ -686,7 +691,7 @@ document.getElementById('chooseAnotherPhoto').addEventListener('click',openPhoto
    }else if(faces.length===0)aiStatus.textContent='AI could not find a clear face. Try a well-lit photo facing the camera.';
    else aiStatus.textContent='More than one face was detected. Choose a photo showing only you.';
   }catch(error){aiStatus.textContent='The free AI check could not load or run on this device. You can still use your profile photo without it. '+(error.message||'');}
-  finally{if(objectUrl)URL.revokeObjectURL(objectUrl);aiButton.disabled=!aiConsent.checked||!selectedPhotoFile;}
+  finally{if(objectUrl)URL.revokeObjectURL(objectUrl);aiButton.disabled=!aiConsent.checked;}
  });
 photoPicker.addEventListener('change',event=>{
  const file=event.target.files&&event.target.files[0];
@@ -718,7 +723,7 @@ photoPicker.addEventListener('change',event=>{
   updateProfilePreviewText();
   document.getElementById('myProfilePreview').hidden=false;
   setPhotoStatus('Photo selected. Your picture is previewed below. Choose “Save my profile to Rate Me” to upload it to your account.');
-   aiButton.disabled=!aiConsent.checked||!selectedPhotoFile;
+   aiButton.disabled=!aiConsent.checked;
    aiStatus.textContent=aiConsent.checked?'Photo selected. You may run the optional AI check.':'Give permission above to run the optional AI check.';
  };
  reader.onerror=()=>{
