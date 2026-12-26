@@ -40,3 +40,6 @@ create index if not exists face_match_attempts_user_time_idx
   on public.face_match_attempts (user_id, attempted_at desc);
 alter table public.face_match_attempts enable row level security;
 revoke all on table public.face_match_attempts from anon, authenticated, public;
+
+alter table public.face_match_consent_events
+  add column if not exists adult_confirmed boolean not null default false;
