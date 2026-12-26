@@ -43,3 +43,9 @@ revoke all on table public.face_match_attempts from anon, authenticated, public;
 
 alter table public.face_match_consent_events
   add column if not exists adult_confirmed boolean not null default false;
+
+-- The Edge Function uses the service role; ordinary app clients receive no table access.
+grant all on table public.face_match_templates to service_role;
+grant all on table public.face_match_consent_events to service_role;
+grant all on table public.face_match_attempts to service_role;
+grant usage, select on all sequences in schema public to service_role;
