@@ -654,44 +654,79 @@ document.getElementById('chooseAnotherPhoto').addEventListener('click',openPhoto
  const aiConsent=document.getElementById('selfieAiConsent');
  const aiButton=document.getElementById('runSelfieAiCheck');
  const aiStatus=document.getElementById('selfieAiStatus');
+ const aiButtonDefaultText='Run AI photo check';
  let faceDetectorPromise=null;
  function updateAiConsentUI(){
-  // Consent alone enables the action; the click handler explains if no photo is selected.
   aiButton.disabled=!aiConsent.checked;
-  aiStatus.textContent=aiConsent.checked
-   ?(selectedPhotoFile?'Consent given. You can run the optional AI photo check.':'Consent given. Choose a photo, then run the optional check.')
-   :'Consent withdrawn. No AI check will run.';
+  if(!aiButton.dataset.running){
+   aiButton.textContent=aiButtonDefaultText;
+   aiStatus.textContent=aiConsent.checked
+    ?(selectedPhotoFile?'Permission given. Tap the button to analyze the selected photo on this device.':'Permission given. Choose a photo, then tap the button.')
+    :'Permission withdrawn. No AI check will run.';
+  }
  }
  aiConsent.addEventListener('input',updateAiConsentUI);
  aiConsent.addEventListener('change',updateAiConsentUI);
  function getLocalFaceDetector(){
   if(!faceDetectorPromise){
    faceDetectorPromise=(async()=>{
-    const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+    aiStatus.textContent='Loading the face-detection library…';
+    const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+    aiStatus.textContent='Loading the on-device face-detection model…';
     const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
     return vision.FaceDetector.createFromOptions(fileset,{
-     baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'},
-     runningMode:'IMAGE',minDetectionConfidence:0.55
+     baseOptions:{
+      modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',
+      delegate:'CPU'
+     },
+     runningMode:'IMAGE',minDetectionConfidence:0.5
     });
    })().catch(error=>{faceDetectorPromise=null;throw error;});
   }
   return faceDetectorPromise;
  }
  aiButton.addEventListener('click',async()=>{
-  if(!aiConsent.checked||!selectedPhotoFile){aiStatus.textContent='Choose a photo and give permission first.';return;}
-  aiButton.disabled=true;aiStatus.textContent='Loading the free on-device AI model and checking your photo…';
+  if(!aiConsent.checked){aiStatus.textContent='Please check the consent box first.';return;}
+  if(!selectedPhotoFile){aiStatus.textContent='Please choose a photo first. The scan cannot run without a selected photo.';return;}
+  if(aiButton.dataset.running==='true')return;
+  aiButton.dataset.running='true';
+  aiButton.disabled=true;
+  aiButton.textContent='Checking…';
+  aiStatus.textContent='Starting the optional on-device AI check…';
   let objectUrl='';
   try{
-   const detector=await getLocalFaceDetector();const photo=new Image();objectUrl=URL.createObjectURL(selectedPhotoFile);
-   await new Promise((resolve,reject)=>{photo.onload=resolve;photo.onerror=()=>reject(new Error('The photo could not be opened on this device.'));photo.src=objectUrl;});
-   const faces=detector.detect(photo).detections||[];
+   const detector=await getLocalFaceDetector();
+   aiStatus.textContent='Opening your selected photo…';
+   const photo=new Image();
+   objectUrl=URL.createObjectURL(selectedPhotoFile);
+   await new Promise((resolve,reject)=>{
+    photo.onload=resolve;
+    photo.onerror=()=>reject(new Error('This image format could not be opened by Safari. Please try a JPG or PNG photo.'));
+    photo.src=objectUrl;
+   });
+   if(!photo.naturalWidth||!photo.naturalHeight)throw new Error('The selected photo has no readable image dimensions. Please try another photo.');
+   aiStatus.textContent='Analyzing the photo on this device…';
+   const result=detector.detect(photo);
+   const faces=result&&Array.isArray(result.detections)?result.detections:[];
    if(faces.length===1){
     const score=faces[0].categories?.[0]?.score??0;
-    aiStatus.textContent=score>=0.55?'AI photo check passed: one face was detected. This does not verify who the person is.':'AI could not confidently assess this photo. Try a clearer, well-lit selfie.';
-   }else if(faces.length===0)aiStatus.textContent='AI could not find a clear face. Try a well-lit photo facing the camera.';
-   else aiStatus.textContent='More than one face was detected. Choose a photo showing only you.';
-  }catch(error){aiStatus.textContent='The free AI check could not load or run on this device. You can still use your profile photo without it. '+(error.message||'');}
-  finally{if(objectUrl)URL.revokeObjectURL(objectUrl);aiButton.disabled=!aiConsent.checked;}
+    aiStatus.textContent=score>=0.5
+     ?'AI photo check passed: one face was detected. This does not verify identity.'
+     :'The photo was analyzed, but the face was not clear enough. Try a brighter, front-facing photo.';
+   }else if(faces.length===0){
+    aiStatus.textContent='Photo analyzed: no clear face was detected. Try a well-lit photo facing the camera.';
+   }else{
+    aiStatus.textContent='Photo analyzed: more than one face was detected. Choose a photo showing only you.';
+   }
+  }catch(error){
+   console.error('Rate Me AI photo check failed:',error);
+   aiStatus.textContent='The AI photo check could not finish: '+(error&&error.message?error.message:'unknown error')+'. Your profile photo is still available; the scan is optional.';
+  }finally{
+   if(objectUrl)URL.revokeObjectURL(objectUrl);
+   delete aiButton.dataset.running;
+   aiButton.textContent=aiButtonDefaultText;
+   aiButton.disabled=!aiConsent.checked;
+  }
  });
 photoPicker.addEventListener('change',event=>{
  const file=event.target.files&&event.target.files[0];
